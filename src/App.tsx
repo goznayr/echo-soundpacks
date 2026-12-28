@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { RingInspector } from "./components/RingInspector";
+import { RingLibrary } from "./components/RingLibrary";
 import {
   PREVIEW_SEQUENCE,
   SOUND_IDS,
@@ -13,7 +15,7 @@ import { convertToPackWav, playBytes, playSequence, playUrl, stopPlayback } from
 import { downloadBlob, readSoundpack, slugName, writeSoundpack } from "./lib/pack";
 import { clearRemix, peekRemix, setRemix } from "./lib/remix";
 
-type Route = "home" | "library" | "builder" | "inspect" | "contribute";
+type Route = "home" | "library" | "rings" | "builder" | "inspect" | "ring-inspect" | "contribute";
 
 type Slot = {
   id: SoundId;
@@ -24,15 +26,23 @@ type Slot = {
 };
 
 const ROUTES: { id: Route; label: string }[] = [
-  { id: "library", label: "Library" },
+  { id: "library", label: "Sound Packs" },
+  { id: "rings", label: "Light Rings" },
   { id: "builder", label: "Builder" },
-  { id: "inspect", label: "Inspector" },
-  { id: "contribute", label: "Contribute" },
 ];
 
 function routeFromHash(): Route {
   const hash = window.location.hash.replace("#", "");
-  if (hash === "library" || hash === "builder" || hash === "inspect" || hash === "contribute") return hash;
+  if (
+    hash === "library" ||
+    hash === "rings" ||
+    hash === "builder" ||
+    hash === "inspect" ||
+    hash === "ring-inspect" ||
+    hash === "contribute"
+  ) {
+    return hash;
+  }
   return "home";
 }
 
@@ -74,8 +84,8 @@ export default function App() {
           <a className="brand" href="#/" onClick={() => go("home")}>
             <img src="/logo.svg" alt="" />
             <div>
-              <strong>Echo Sound Packs</strong>
-              <span>echo.gosnay.co.uk</span>
+              <strong>Echo Packs</strong>
+              <span>Sound packs and light rings</span>
             </div>
           </a>
           <nav className="nav" aria-label="Primary">
@@ -83,7 +93,13 @@ export default function App() {
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className={route === item.id ? "active" : ""}
+                className={
+                  route === item.id ||
+                  (item.id === "library" && (route === "inspect" || route === "contribute")) ||
+                  (item.id === "rings" && route === "ring-inspect")
+                    ? "active"
+                    : ""
+                }
                 onClick={(e) => {
                   e.preventDefault();
                   go(item.id);
@@ -103,22 +119,30 @@ export default function App() {
           </div>
         ) : null}
         {route === "home" ? <Home onGo={go} /> : null}
-        {route === "library" ? <Library packs={manifest?.packs ?? []} /> : null}
+        {route === "library" ? <Library packs={manifest?.packs ?? []} onGo={go} /> : null}
+        {route === "rings" ? (
+          <>
+            <RingLibrary />
+            <RingInspector />
+          </>
+        ) : null}
         {route === "builder" ? <Builder packs={manifest?.packs ?? []} /> : null}
         {route === "inspect" ? <Inspector onRemix={() => go("builder")} /> : null}
+        {route === "ring-inspect" ? <RingInspector /> : null}
         {route === "contribute" ? <Contribute /> : null}
         {route === "home" ? <Library packs={manifest?.packs ?? []} compact /> : null}
+        {route === "home" ? <RingLibrary compact /> : null}
       </main>
 
       <footer className="footer">
         <div className="wrap footer-inner">
           <div>
-            Sound packs for{" "}
+            Sound packs and light ring designs for{" "}
             <a href="https://github.com/Gamer92000/echo-dot-assist">echo-dot-assist</a>
             {" · "}
             Library on <a href="https://github.com/goznayr/echo-soundpacks">GitHub</a>
           </div>
-          <div>Open source, royalty-free starter packs. Built for Home Assistant Echo satellites.</div>
+          <div>Open source starter packs. Built for Home Assistant Echo satellites.</div>
         </div>
       </footer>
     </>
@@ -130,15 +154,19 @@ function Home({ onGo }: { onGo: (route: Route) => void }) {
     <>
       <section className="wrap hero">
         <div>
-          <div className="kicker">echo-dot-assist · .soundpack</div>
-          <h1>Give every Echo its own voice cues.</h1>
+          <div className="kicker">echo-dot-assist · .soundpack · .ringpack</div>
+          <h1>Give every Echo its own sounds and light.</h1>
           <p className="lede">
-            A community library and in-browser builder for the 13 replaceable UI sounds on rooted Amazon Echo
-            Home Assistant satellites. Preview a pack, mix your own, and import it on the Echo in three steps.
+            A community library for replaceable UI sounds and 12-LED light ring designs on rooted Amazon Echo Home
+            Assistant satellites. Preview a pack, mix your own sounds, recolour a ring pack, and import it on the Echo
+            in three steps.
           </p>
           <div className="hero-actions">
             <button className="btn primary" onClick={() => onGo("library")}>
-              Browse packs
+              Browse sound packs
+            </button>
+            <button className="btn" onClick={() => onGo("rings")}>
+              Browse light rings
             </button>
             <button className="btn" onClick={() => onGo("builder")}>
               Open the builder
@@ -158,8 +186,8 @@ function Home({ onGo }: { onGo: (route: Route) => void }) {
             </svg>
           </div>
           <p className="help" style={{ textAlign: "center", margin: 0 }}>
-            Packs are plain USTAR archives: <span className="mono">pack.json</span> first, then 48 kHz mono
-            16-bit WAVs named for each sound ID.
+            Sound packs are USTAR archives. Light rings are .ringpack text files with 12-LED frames the Echo can
+            import under Lights › Designs.
           </p>
         </div>
       </section>
@@ -168,15 +196,17 @@ function Home({ onGo }: { onGo: (route: Route) => void }) {
         <div className="steps">
           <div className="step">
             <b>01 · Download</b>
-            <p>Pick a library pack or export a custom one from the builder. You get a `.soundpack` file.</p>
+            <p>Pick a sound pack, a light ring pack, or export a custom .soundpack from the builder.</p>
           </div>
           <div className="step">
             <b>02 · Open the Echo</b>
-            <p>On the Echo web UI go to Voice › Sound packs › Import and choose the file.</p>
+            <p>
+              Sound packs: Voice › Sound packs › Import. Light rings: Lights › Designs › Import.
+            </p>
           </div>
           <div className="step">
             <b>03 · Use it</b>
-            <p>Apply the pack. Sounds it does not include fall back to the stock Alexa cues.</p>
+            <p>Apply a sound pack, or open a ring pack and press Use. Missing sounds fall back to stock cues.</p>
           </div>
         </div>
       </section>
@@ -184,7 +214,15 @@ function Home({ onGo }: { onGo: (route: Route) => void }) {
   );
 }
 
-function Library({ packs, compact = false }: { packs: Pack[]; compact?: boolean }) {
+function Library({
+  packs,
+  compact = false,
+  onGo,
+}: {
+  packs: Pack[];
+  compact?: boolean;
+  onGo?: (route: Route) => void;
+}) {
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState("all");
   const tags = useMemo(() => ["all", ...Array.from(new Set(packs.flatMap((p) => p.tags))).sort()], [packs]);
@@ -195,8 +233,18 @@ function Library({ packs, compact = false }: { packs: Pack[]; compact?: boolean 
 
   return (
     <section className="wrap section" id="library">
-      <h2>{compact ? "Starter library" : "Sound pack gallery"}</h2>
+      <h2>{compact ? "Sound pack starter library" : "Sound Packs"}</h2>
       <p className="sub">Eight original packs, each with all 13 echo-dot-assist sound IDs. Preview, then download.</p>
+      {!compact && onGo ? (
+        <p className="help" style={{ marginTop: -8, marginBottom: 16 }}>
+          <button className="btn ghost" onClick={() => onGo("inspect")}>
+            Inspect a .soundpack
+          </button>{" "}
+          <button className="btn ghost" onClick={() => onGo("contribute")}>
+            Contribute a pack
+          </button>
+        </p>
+      ) : null}
       <div className="toolbar">
         <input
           className="search"
@@ -418,8 +466,9 @@ function Builder({ packs }: { packs: Pack[] }) {
       <h2>Sound Pack Builder</h2>
       <p className="sub">
         Name a pack, start from the library or a blank slate, then drop MP3, WAV, OGG, or M4A onto any slot.
-        The browser resamples to 48 kHz mono 16-bit PCM and writes a valid USTAR `.soundpack`.
+        The browser resamples to 48 kHz mono 16-bit PCM and writes a valid USTAR .soundpack.
       </p>
+      <p className="trust">Processed locally in your browser — nothing is uploaded to a server.</p>
       <div className="builder-grid">
         <aside className="panel">
           <label className="help" htmlFor="pack-name">
@@ -560,6 +609,7 @@ function Inspector({ onRemix }: { onRemix: () => void }) {
     <section className="wrap section">
       <h2>.soundpack Inspector</h2>
       <p className="sub">Drop an existing pack to check the archive, play each sound, then send it to the builder to remix.</p>
+      <p className="trust">Processed locally in your browser — nothing is uploaded to a server.</p>
       <label
         className={`drop ${over ? "over" : ""}`}
         onDragOver={(e) => {
@@ -671,11 +721,14 @@ function Contribute() {
             <span className="mono">{`{"hassmic_sounds":1,"name":"Pack Name"}`}</span>
           </li>
           <li>
-            Add preview WAVs under <span className="mono">public/packs/&lt;id&gt;/</span>, the `.soundpack` file, and an
-            entry in <span className="mono">public/packs.json</span>.
+            Add preview WAVs under <span className="mono">public/packs/&lt;id&gt;/</span>, the .soundpack file, and an
+            entry in <span className="mono">public/packs.json</span>. Light ring packs go in{" "}
+            <span className="mono">public/ringpacks/</span> with an entry in{" "}
+            <span className="mono">public/ringpacks.json</span>.
           </li>
           <li>
-            Run <span className="mono">python3 scripts/validate_packs.py</span> and open a pull request.
+            Run <span className="mono">python3 scripts/validate_packs.py</span> and{" "}
+            <span className="mono">python3 scripts/validate_ringpacks.py</span>, then open a pull request.
           </li>
         </ol>
         <p className="help">

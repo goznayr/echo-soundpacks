@@ -58,7 +58,7 @@ def make_og() -> None:
     sub = ImageFont.truetype(FONT_MED, 28)
     small = ImageFont.truetype(FONT_REG, 22)
     draw.text((72, 168), "Echo Sound Packs", font=title, fill=(236, 242, 246, 255))
-    draw.text((72, 262), "Library and builder for echo-dot-assist", font=sub, fill=(154, 176, 188, 255))
+    draw.text((72, 262), "Sound packs and light rings for echo-dot-assist", font=sub, fill=(154, 176, 188, 255))
     draw.text((72, 430), "echo.gosnay.co.uk", font=small, fill=(63, 214, 239, 255))
     img.convert("RGB").save(PUBLIC / "og-image.png", "PNG", optimize=True)
 
