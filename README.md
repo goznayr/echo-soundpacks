@@ -15,7 +15,7 @@ A pack is an uncompressed USTAR tar (`.soundpack`) that the Echo settings page i
 
 ## Starter library
 
-Eight original synthesized packs live in `public/packs/`:
+Twelve original synthesized packs live in `public/packs/`:
 
 1. LCARS Bridge
 2. Jarvis HUD
@@ -25,6 +25,10 @@ Eight original synthesized packs live in `public/packs/`:
 6. Retro 8-Bit
 7. Tactile Mechanical
 8. Warm Analog
+9. Cartoon Slapstick
+10. Game Show
+11. Sassy Droid
+12. Cheeky Pub
 
 Regenerate and validate:
 
@@ -41,7 +45,7 @@ npm run dev
 npm run build
 ```
 
-The production build is a static Vite site (`dist/`) and deploys to Vercel with no server.
+The production build is a static Vite site (`dist/`) and deploys to Vercel with no server. The Sound Pack Builder and `.soundpack` Inspector process audio locally in the browser — nothing is uploaded to a server.
 
 ## Contribute
 
