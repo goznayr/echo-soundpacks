@@ -1,6 +1,6 @@
-# Echo Sound Packs
+# Echo Sound Packs and Light Rings
 
-Community sound pack library and in-browser builder for [echo-dot-assist](https://github.com/Gamer92000/echo-dot-assist), the Home Assistant voice satellite firmware for rooted Amazon Echo devices.
+Community sound pack library, light ring design library, and in-browser builder for [echo-dot-assist](https://github.com/Gamer92000/echo-dot-assist), the Home Assistant voice satellite firmware for rooted Amazon Echo devices.
 
 Site: [https://echo.gosnay.co.uk](https://echo.gosnay.co.uk)
 
@@ -13,9 +13,24 @@ A pack is an uncompressed USTAR tar (`.soundpack`) that the Echo settings page i
 - WAV: RIFF PCM format 1, mono, 16-bit little-endian, 48000 Hz
 - Duration: at least 0.1 s; at most 2 s / 5 s / 30 s depending on the ID (`sound_own_check` in `sounds.c`)
 
-## Starter library
+## What a `.ringpack` is
 
-Twelve original synthesized packs live in `public/packs/`:
+A light ring theme pack is UTF-8 text with LF line endings. The Echo settings page imports it under **Lights › Designs › Import**. Open the pack and press **Use**.
+
+The first line must be `hassmic ring pack 1`. Then:
+
+- `name` (1..47 UTF-8 bytes), optional `author` (0..47) and `about` (0..199)
+- optional `shot` of `halo`, `lineup`, `sequence`, or `trail`
+- one or more `design` … `end` blocks: `name`, `leds 12`, `loop once` or `loop <k>`, then frames as `<ms>:RRGGBB` × 12
+- `use <slot> <1-based design index>` or `use <slot> stock`
+
+Slots: `listen`, `end`, `think`, `talk`, `error`, `timer`, `timer_short`, `volume`, `assist_volume`, `mute`, `unmute`, `dnd`, `identify`, `bt_pairing`, `call_out`, `call_in`, `call_live`, `call_end`.
+
+Listening designs point the talker accent at LEDs 10 and 11. Volume uses the first frame’s colours across the volume steps. Colours are as-seen sRGB; the Echo applies gamma 2.2 itself.
+
+## Starter libraries
+
+Twelve original synthesized sound packs live in `public/packs/`:
 
 1. LCARS Bridge
 2. Jarvis HUD
@@ -30,11 +45,24 @@ Twelve original synthesized packs live in `public/packs/`:
 11. Sassy Droid
 12. Cheeky Pub
 
+Eight original light ring theme packs live in `public/ringpacks/`:
+
+1. LCARS Bridge
+2. Jarvis Core
+3. Quantum Leap
+4. Aurora Borealis
+5. Sunset Ember
+6. Cyberpunk Neon
+7. Late-Night Amber
+8. Retro Arcade
+
 Regenerate and validate:
 
 ```bash
 python3 scripts/generate_packs.py
+python3 scripts/generate_ringpacks.py
 python3 scripts/validate_packs.py
+python3 scripts/validate_ringpacks.py
 ```
 
 ## Web app
@@ -45,12 +73,12 @@ npm run dev
 npm run build
 ```
 
-The production build is a static Vite site (`dist/`) and deploys to Vercel with no server. The Sound Pack Builder and `.soundpack` Inspector process audio locally in the browser — nothing is uploaded to a server.
+The production build is a static Vite site (`dist/`) and deploys to Vercel with no server. Sound pack mixing, `.soundpack` inspection, and `.ringpack` inspection or recolouring all run in the browser — nothing is uploaded to a server.
 
 ## Contribute
 
-Open a pull request against [github.com/goznayr/echo-soundpacks](https://github.com/goznayr/echo-soundpacks) with your pack files, preview WAVs, and a `packs.json` entry. Run the validator before you submit.
+Open a pull request against [github.com/goznayr/echo-soundpacks](https://github.com/goznayr/echo-soundpacks) with your pack files and a `packs.json` or `ringpacks.json` entry. Run the validators before you submit.
 
 ## License
 
-MIT. Starter sounds were synthesized for this repository.
+MIT. Starter sounds and light rings were made for this repository.

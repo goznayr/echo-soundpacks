@@ -2,14 +2,14 @@
   "name": "echo-soundpacks",
   "private": true,
   "version": "1.0.0",
-  "description": "Community sound pack library and in-browser builder for echo-dot-assist",
+  "description": "Community sound pack and light ring design library for echo-dot-assist",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "generate": "python3 scripts/generate_packs.py",
-    "validate": "python3 scripts/validate_packs.py",
+    "generate": "python3 scripts/generate_packs.py && python3 scripts/generate_ringpacks.py",
+    "validate": "python3 scripts/validate_packs.py && python3 scripts/validate_ringpacks.py",
     "brand": "python3 scripts/generate_brand.py"
   },
   "dependencies": {

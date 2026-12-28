@@ -1,7 +1,7 @@
 {
-  "name": "Echo Sound Packs",
+  "name": "Echo Sound Packs and Light Rings",
   "short_name": "Echo Packs",
-  "description": "Community library of 12 original sound packs and an in-browser builder for echo-dot-assist",
+  "description": "Community library of sound packs and light ring designs for echo-dot-assist",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b0e11",

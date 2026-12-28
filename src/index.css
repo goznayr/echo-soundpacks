@@ -182,8 +182,44 @@ code, .mono { font-family: var(--mono); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
+.ring-card-stage, .ring-inspect-stage {
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  gap: 10px;
+  padding: 16px 12px 8px;
+  background:
+    radial-gradient(180px 80px at 50% 40%, rgba(63, 214, 239, 0.08), transparent 70%),
+    var(--bg-2);
+}
+.ring-canvas { display: block; }
+.seg {
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.seg button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 6px 12px;
+  font-size: 13px;
+}
+.seg button.on { background: var(--ring); color: #062027; font-weight: 650; }
+.slot-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.ring-state-row { grid-template-columns: 1fr auto; }
+.inspector-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 16px; }
+.slider { width: 100%; margin: 6px 0 14px; accent-color: var(--ring); }
+.slot-toggles { display: grid; gap: 6px; margin: 8px 0 12px; }
+.slot-toggle { display: flex; gap: 8px; align-items: center; }
+.slot-toggle span { margin-left: auto; color: var(--faint); font: 12px var(--mono); }
+
 @media (max-width: 900px) {
-  .hero, .grid, .builder-grid, .steps { grid-template-columns: 1fr; }
+  .hero, .grid, .builder-grid, .steps, .inspector-grid { grid-template-columns: 1fr; }
   .top-inner { flex-direction: column; align-items: flex-start; padding: 12px 0; }
   .hero { padding-top: 28px; }
 }
