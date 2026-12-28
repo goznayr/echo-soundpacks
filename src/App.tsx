@@ -15,8 +15,7 @@ import {
 import { convertToPackWav, playBytes, playSequence, playUrl, stopPlayback } from "./lib/audio";
 import { downloadBlob, readSoundpack, slugName, writeSoundpack } from "./lib/pack";
 import { clearRemix, peekRemix, setRemix } from "./lib/remix";
-
-type Route = "home" | "library" | "rings" | "builder" | "setup" | "inspect" | "ring-inspect" | "contribute";
+import { consumeLegacyHash, navigate, NAV, pathFor, routeFromLocation, type Route } from "./lib/routes";
 
 type Slot = {
   id: SoundId;
@@ -26,13 +25,6 @@ type Slot = {
   note: string;
 };
 
-const ROUTES: { id: Route; label: string }[] = [
-  { id: "library", label: "Sound Packs" },
-  { id: "rings", label: "Light Rings" },
-  { id: "builder", label: "Builder" },
-  { id: "setup", label: "Setup Guide" },
-];
-
 const ASSIST_URL = "https://github.com/Gamer92000/echo-dot-assist";
 
 function AssistLink({ className, children }: { className?: string; children: string }) {
@@ -41,23 +33,6 @@ function AssistLink({ className, children }: { className?: string; children: str
       {children}
     </a>
   );
-}
-
-function routeFromHash(): Route {
-  const hash = window.location.hash.replace("#", "");
-  if (
-    hash === "library" ||
-    hash === "rings" ||
-    hash === "builder" ||
-    hash === "setup" ||
-    hash === "inspect" ||
-    hash === "ring-inspect" ||
-    hash === "contribute"
-  ) {
-    return hash;
-  }
-  if (hash.startsWith("setup-")) return "setup";
-  return "home";
 }
 
 function emptySlots(): Slot[] {
@@ -92,28 +67,40 @@ function TrustNote() {
 }
 
 export default function App() {
-  const [route, setRoute] = useState<Route>(routeFromHash);
+  const [route, setRoute] = useState<Route>(() => {
+    const legacy = consumeLegacyHash();
+    if (legacy) window.history.replaceState(null, "", legacy);
+    return routeFromLocation();
+  });
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [error, setError] = useState("");
 
-  const scrollSetupSection = () => {
+  const scrollGuideSection = () => {
     const hash = window.location.hash.replace("#", "");
     if (!hash.startsWith("setup-")) return;
     requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ block: "start" }));
   };
 
   useEffect(() => {
-    const onHash = () => {
-      setRoute(routeFromHash());
-      scrollSetupSection();
+    const sync = () => {
+      const legacy = consumeLegacyHash();
+      if (legacy) {
+        window.history.replaceState(null, "", legacy);
+      }
+      setRoute(routeFromLocation());
+      scrollGuideSection();
     };
-    window.addEventListener("hashchange", onHash);
-    scrollSetupSection();
-    return () => window.removeEventListener("hashchange", onHash);
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    sync();
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
+    };
   }, []);
 
   useEffect(() => {
-    if (route === "setup") scrollSetupSection();
+    if (route === "guide") scrollGuideSection();
   }, [route]);
 
   useEffect(() => {
@@ -127,8 +114,7 @@ export default function App() {
   }, []);
 
   const go = (next: Route) => {
-    window.location.hash = next === "home" ? "" : next;
-    setRoute(next);
+    navigate(pathFor(next));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -136,7 +122,14 @@ export default function App() {
     <>
       <header className="top">
         <div className="wrap top-inner">
-          <a className="brand" href="#/" onClick={() => go("home")}>
+          <a
+            className="brand"
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              go("home");
+            }}
+          >
             <img src="/logo.svg" alt="" />
             <div>
               <strong>Echo Packs</strong>
@@ -144,17 +137,11 @@ export default function App() {
             </div>
           </a>
           <nav className="nav" aria-label="Primary">
-            {ROUTES.map((item) => (
+            {NAV.map((item) => (
               <a
                 key={item.id}
-                href={`#${item.id}`}
-                className={
-                  route === item.id ||
-                  (item.id === "library" && (route === "inspect" || route === "contribute")) ||
-                  (item.id === "rings" && route === "ring-inspect")
-                    ? "active"
-                    : ""
-                }
+                href={item.path}
+                className={route === item.id || (item.id === "sounds" && route === "contribute") ? "active" : ""}
                 onClick={(e) => {
                   e.preventDefault();
                   go(item.id);
@@ -168,7 +155,14 @@ export default function App() {
         <div className="assist-bar">
           <div className="wrap assist-bar-inner">
             <span>Built for echo-dot-assist — convert a supported Echo into a local Home Assistant satellite.</span>
-            <a className="assist-bar-link" href="#setup" onClick={(e) => { e.preventDefault(); go("setup"); }}>
+            <a
+              className="assist-bar-link"
+              href="/guide"
+              onClick={(e) => {
+                e.preventDefault();
+                go("guide");
+              }}
+            >
               How to convert your Echo Dot →
             </a>
           </div>
@@ -182,20 +176,17 @@ export default function App() {
           </div>
         ) : null}
         {route === "home" ? <Home onGo={go} /> : null}
-        {route === "library" ? <Library packs={manifest?.packs ?? []} onGo={go} /> : null}
-        {route === "rings" ? (
+        {route === "sounds" ? <Library packs={manifest?.packs ?? []} onGo={go} /> : null}
+        {route === "rings" ? <RingLibrary /> : null}
+        {route === "builder" ? (
           <>
-            <RingLibrary />
+            <Builder packs={manifest?.packs ?? []} />
+            <Inspector onRemix={() => go("builder")} />
             <RingInspector />
           </>
         ) : null}
-        {route === "builder" ? <Builder packs={manifest?.packs ?? []} /> : null}
-        {route === "setup" ? <SetupGuide /> : null}
-        {route === "inspect" ? <Inspector onRemix={() => go("builder")} /> : null}
-        {route === "ring-inspect" ? <RingInspector /> : null}
+        {route === "guide" ? <SetupGuide /> : null}
         {route === "contribute" ? <Contribute /> : null}
-        {route === "home" ? <Library packs={manifest?.packs ?? []} compact /> : null}
-        {route === "home" ? <RingLibrary compact /> : null}
       </main>
 
       <footer className="footer">
@@ -226,21 +217,42 @@ function Home({ onGo }: { onGo: (route: Route) => void }) {
             in three steps.
           </p>
           <div className="hero-actions">
-            <button className="btn primary" onClick={() => onGo("library")}>
-              Browse sound packs
-            </button>
-            <button className="btn" onClick={() => onGo("rings")}>
-              Browse light rings
-            </button>
-            <button className="btn" onClick={() => onGo("builder")}>
-              Open the builder
-            </button>
             <a
-              className="btn assist-cta"
-              href="#setup"
+              className="btn primary"
+              href="/sounds"
               onClick={(e) => {
                 e.preventDefault();
-                onGo("setup");
+                onGo("sounds");
+              }}
+            >
+              Browse sound packs
+            </a>
+            <a
+              className="btn"
+              href="/rings"
+              onClick={(e) => {
+                e.preventDefault();
+                onGo("rings");
+              }}
+            >
+              Browse light rings
+            </a>
+            <a
+              className="btn"
+              href="/builder"
+              onClick={(e) => {
+                e.preventDefault();
+                onGo("builder");
+              }}
+            >
+              Open the builder
+            </a>
+            <a
+              className="btn assist-cta"
+              href="/guide"
+              onClick={(e) => {
+                e.preventDefault();
+                onGo("guide");
               }}
             >
               How to convert your Echo Dot →
@@ -267,6 +279,52 @@ function Home({ onGo }: { onGo: (route: Route) => void }) {
       </section>
 
       <section className="wrap">
+        <div className="nav-cards">
+          <a
+            className="nav-card"
+            href="/sounds"
+            onClick={(e) => {
+              e.preventDefault();
+              onGo("sounds");
+            }}
+          >
+            <b>Sound Packs</b>
+            <p>Browse all 12 original .soundpack libraries, preview the cues, and download a pack.</p>
+          </a>
+          <a
+            className="nav-card"
+            href="/rings"
+            onClick={(e) => {
+              e.preventDefault();
+              onGo("rings");
+            }}
+          >
+            <b>Light Rings</b>
+            <p>Preview 20 twelve-LED designs, including the Countries flag collection, then download a .ringpack.</p>
+          </a>
+          <a
+            className="nav-card"
+            href="/builder"
+            onClick={(e) => {
+              e.preventDefault();
+              onGo("builder");
+            }}
+          >
+            <b>Builder &amp; Inspector</b>
+            <p>Mix a custom .soundpack or inspect a .soundpack or .ringpack in the browser. Nothing is uploaded.</p>
+          </a>
+          <a
+            className="nav-card"
+            href="/guide"
+            onClick={(e) => {
+              e.preventDefault();
+              onGo("guide");
+            }}
+          >
+            <b>Setup Guide</b>
+            <p>See how to convert a supported Echo with echo-dot-assist, then add it to Home Assistant.</p>
+          </a>
+        </div>
         <div className="steps">
           <div className="step">
             <b>01 · Download</b>
@@ -322,7 +380,7 @@ function Library({
       </p>
       {!compact && onGo ? (
         <p className="help" style={{ marginTop: -8, marginBottom: 16 }}>
-          <button className="btn ghost" onClick={() => onGo("inspect")}>
+          <button className="btn ghost" onClick={() => onGo("builder")}>
             Inspect a .soundpack
           </button>{" "}
           <button className="btn ghost" onClick={() => onGo("contribute")}>
