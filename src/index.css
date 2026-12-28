@@ -232,10 +232,42 @@ code, .mono { font-family: var(--mono); }
 .slot-toggle { display: flex; gap: 8px; align-items: center; }
 .slot-toggle span { margin-left: auto; color: var(--faint); font: 12px var(--mono); }
 
+.setup-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.setup-toc a {
+  border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px;
+  color: var(--muted); text-decoration: none; font-size: 13px;
+}
+.setup-toc a:hover { color: var(--fg); border-color: var(--ring-dim); text-decoration: none; }
+.setup-block { margin: 0 0 16px; scroll-margin-top: 140px; }
+.setup-block h3 { margin: 0 0 10px; }
+.setup-block h4 { margin: 16px 0 8px; font-size: 16px; }
+.setup-block p, .setup-block li { color: var(--muted); }
+.setup-block ul, .setup-block ol { margin: 0 0 12px; padding-left: 20px; }
+.setup-block li { margin: 0 0 6px; }
+.setup-warn, .setup-tip {
+  margin: 12px 0; padding: 12px 14px; border-radius: 14px; color: var(--fg); font-size: 14px;
+}
+.setup-warn {
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--line));
+  background: color-mix(in srgb, var(--warn) 12%, var(--surface));
+}
+.setup-tip {
+  border: 1px solid color-mix(in srgb, var(--ok) 42%, var(--line));
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface));
+}
+.setup-table-wrap { overflow-x: auto; margin: 12px 0; }
+.setup-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.setup-table th, .setup-table td {
+  text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line);
+}
+.setup-table th { color: var(--fg); font-weight: 650; }
+.setup-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
 @media (max-width: 900px) {
-  .hero, .grid, .builder-grid, .steps, .inspector-grid { grid-template-columns: 1fr; }
+  .hero, .grid, .builder-grid, .steps, .inspector-grid, .setup-split { grid-template-columns: 1fr; }
   .top-inner { flex-direction: column; align-items: flex-start; padding: 12px 0; }
   .assist-bar-inner { flex-direction: column; align-items: flex-start; }
   .assist-bar-link { white-space: normal; }
+  .setup-block { scroll-margin-top: 220px; }
   .hero { padding-top: 28px; }
 }

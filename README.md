@@ -87,7 +87,7 @@ npm run dev
 npm run build
 ```
 
-The production build is a static Vite site (`dist/`) and deploys to Vercel with no server. Sound pack mixing, `.soundpack` inspection, and `.ringpack` inspection or recolouring all run in the browser — nothing is uploaded to a server.
+The production build is a static Vite site (`dist/`) and deploys to Vercel with no server. Sound pack mixing, `.soundpack` inspection, and `.ringpack` inspection or recolouring all run in the browser — nothing is uploaded to a server. The Setup Guide on the site summarises [echo-dot-assist](https://github.com/Gamer92000/echo-dot-assist) from that project’s README and wiki.
 
 ## Contribute
 

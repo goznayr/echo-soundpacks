@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { RingInspector } from "./components/RingInspector";
 import { RingLibrary } from "./components/RingLibrary";
+import { SetupGuide } from "./components/SetupGuide";
 import {
   PREVIEW_SEQUENCE,
   SOUND_IDS,
@@ -15,7 +16,7 @@ import { convertToPackWav, playBytes, playSequence, playUrl, stopPlayback } from
 import { downloadBlob, readSoundpack, slugName, writeSoundpack } from "./lib/pack";
 import { clearRemix, peekRemix, setRemix } from "./lib/remix";
 
-type Route = "home" | "library" | "rings" | "builder" | "inspect" | "ring-inspect" | "contribute";
+type Route = "home" | "library" | "rings" | "builder" | "setup" | "inspect" | "ring-inspect" | "contribute";
 
 type Slot = {
   id: SoundId;
@@ -29,6 +30,7 @@ const ROUTES: { id: Route; label: string }[] = [
   { id: "library", label: "Sound Packs" },
   { id: "rings", label: "Light Rings" },
   { id: "builder", label: "Builder" },
+  { id: "setup", label: "Setup Guide" },
 ];
 
 const ASSIST_URL = "https://github.com/Gamer92000/echo-dot-assist";
@@ -47,12 +49,14 @@ function routeFromHash(): Route {
     hash === "library" ||
     hash === "rings" ||
     hash === "builder" ||
+    hash === "setup" ||
     hash === "inspect" ||
     hash === "ring-inspect" ||
     hash === "contribute"
   ) {
     return hash;
   }
+  if (hash.startsWith("setup-")) return "setup";
   return "home";
 }
 
@@ -92,11 +96,25 @@ export default function App() {
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [error, setError] = useState("");
 
+  const scrollSetupSection = () => {
+    const hash = window.location.hash.replace("#", "");
+    if (!hash.startsWith("setup-")) return;
+    requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ block: "start" }));
+  };
+
   useEffect(() => {
-    const onHash = () => setRoute(routeFromHash());
+    const onHash = () => {
+      setRoute(routeFromHash());
+      scrollSetupSection();
+    };
     window.addEventListener("hashchange", onHash);
+    scrollSetupSection();
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+
+  useEffect(() => {
+    if (route === "setup") scrollSetupSection();
+  }, [route]);
 
   useEffect(() => {
     fetch("/packs.json")
@@ -149,8 +167,10 @@ export default function App() {
         </div>
         <div className="assist-bar">
           <div className="wrap assist-bar-inner">
-            <span>Built for echo-dot-assist — convert and update rooted Echo Dots for Home Assistant.</span>
-            <AssistLink className="assist-bar-link">How to update your Echo Dot →</AssistLink>
+            <span>Built for echo-dot-assist — convert a supported Echo into a local Home Assistant satellite.</span>
+            <a className="assist-bar-link" href="#setup" onClick={(e) => { e.preventDefault(); go("setup"); }}>
+              How to convert your Echo Dot →
+            </a>
           </div>
         </div>
       </header>
@@ -170,6 +190,7 @@ export default function App() {
           </>
         ) : null}
         {route === "builder" ? <Builder packs={manifest?.packs ?? []} /> : null}
+        {route === "setup" ? <SetupGuide /> : null}
         {route === "inspect" ? <Inspector onRemix={() => go("builder")} /> : null}
         {route === "ring-inspect" ? <RingInspector /> : null}
         {route === "contribute" ? <Contribute /> : null}
@@ -214,7 +235,16 @@ function Home({ onGo }: { onGo: (route: Route) => void }) {
             <button className="btn" onClick={() => onGo("builder")}>
               Open the builder
             </button>
-            <AssistLink className="btn assist-cta">How to update your Echo Dot →</AssistLink>
+            <a
+              className="btn assist-cta"
+              href="#setup"
+              onClick={(e) => {
+                e.preventDefault();
+                onGo("setup");
+              }}
+            >
+              How to convert your Echo Dot →
+            </a>
           </div>
         </div>
         <div className="hero-card">

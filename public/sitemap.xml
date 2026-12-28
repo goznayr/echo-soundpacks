@@ -21,6 +21,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://echo.gosnay.co.uk/#setup</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://echo.gosnay.co.uk/#inspect</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
