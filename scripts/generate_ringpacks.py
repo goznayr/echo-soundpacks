@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the eight starter .ringpack theme packs for echo-dot-assist.
+"""Generate starter and Countries .ringpack theme packs for echo-dot-assist.
 
 Each pack is version-1 shareable text matching ringdesign.h / web/ring.js:
 hassmic ring pack 1, 12-LED designs, and use <slot> <1-based index> lines.
@@ -307,6 +307,205 @@ def mute_hold(color: tuple[int, int, int]) -> list[tuple[int, list[tuple[int, in
     return [(400, fill(dim)), (400, fill(scale(color, 0.42)))]
 
 
+def hex_rgb(value: str) -> tuple[int, int, int]:
+    value = value.lstrip("#")
+    return (int(value[0:2], 16), int(value[2:4], 16), int(value[4:6], 16))
+
+
+def luminance(c: tuple[int, int, int]) -> int:
+    return c[0] + c[1] + c[2]
+
+
+def brightest(*colours: tuple[int, int, int]) -> tuple[int, int, int]:
+    return max(colours, key=luminance)
+
+
+def band_layout(bands: list[tuple[tuple[int, int, int], int]]) -> list[tuple[int, int, int]]:
+    px: list[tuple[int, int, int]] = []
+    for colour, count in bands:
+        px.extend([colour] * count)
+    if len(px) != LEDS:
+        raise ValueError(f"flag layout covers {len(px)} LEDs, expected {LEDS}")
+    return px
+
+
+def country_listen(
+    layout: list[tuple[int, int, int]],
+    talker: tuple[int, int, int],
+    n: int = 24,
+    ms: int = 70,
+) -> list[tuple[int, list[tuple[int, int, int]]]]:
+    frames = []
+    for i in range(n):
+        t = 0.5 - 0.5 * math.cos(2 * math.pi * i / n)
+        px = [scale(c, 0.24 + 0.34 * t) for c in layout]
+        px = accent_talker(px, scale(talker, 0.74 + 0.26 * t), 0.96)
+        frames.append((ms, px))
+    return frames
+
+
+def flag_wave(
+    a: tuple[int, int, int],
+    b: tuple[int, int, int],
+    n: int = 28,
+    ms: int = 55,
+) -> list[tuple[int, list[tuple[int, int, int]]]]:
+    frames = []
+    for i in range(n):
+        phase = i / n
+        px = []
+        for led in range(LEDS):
+            wave = 0.5 + 0.5 * math.sin(2 * math.pi * (led / LEDS * 2 + phase))
+            px.append(mix(scale(a, 0.28 + 0.72 * wave), b, 1.0 - wave))
+        frames.append((ms, px))
+    return frames
+
+
+def tricolour_sequence(
+    a: tuple[int, int, int],
+    b: tuple[int, int, int],
+    c: tuple[int, int, int],
+    n: int = 24,
+    ms: int = 60,
+) -> list[tuple[int, list[tuple[int, int, int]]]]:
+    colours = (a, b, c)
+    frames = []
+    for i in range(n):
+        px = []
+        for led in range(LEDS):
+            band = ((led + i) // 4) % 3
+            blend = ((led + i) % 4) / 4
+            nxt = colours[(band + 1) % 3]
+            px.append(mix(colours[band], nxt, blend * 0.35))
+        frames.append((ms, px))
+    return frames
+
+
+def stripe_lineup(
+    a: tuple[int, int, int],
+    b: tuple[int, int, int],
+    n: int = 24,
+    ms: int = 60,
+) -> list[tuple[int, list[tuple[int, int, int]]]]:
+    frames = []
+    for i in range(n):
+        px = []
+        for led in range(LEDS):
+            on = ((led + i) % 2) == 0
+            px.append(a if on else scale(b, 0.82))
+        frames.append((ms, px))
+    return frames
+
+
+def castle_halo(
+    white: tuple[int, int, int],
+    red: tuple[int, int, int],
+    gold: tuple[int, int, int],
+    n: int = 24,
+    ms: int = 65,
+) -> list[tuple[int, list[tuple[int, int, int]]]]:
+    frames = []
+    for i in range(n):
+        t = 0.5 - 0.5 * math.cos(2 * math.pi * i / n)
+        head = (i / n) * LEDS
+        px = []
+        for led in range(LEDS):
+            base = white if led < 6 else red
+            d = dist(led, head)
+            spark = math.exp(-(d * d) / 1.6)
+            px.append(mix(scale(base, 0.35 + 0.45 * t), gold, spark * (0.45 + 0.55 * t)))
+        frames.append((ms, px))
+    return frames
+
+
+def union_sequence(
+    blue: tuple[int, int, int],
+    white: tuple[int, int, int],
+    red: tuple[int, int, int],
+    n: int = 24,
+    ms: int = 55,
+) -> list[tuple[int, list[tuple[int, int, int]]]]:
+    frames = []
+    for i in range(n):
+        px = []
+        for led in range(LEDS):
+            step = (led + i) % 6
+            if step in (0, 3):
+                px.append(blue)
+            elif step in (1, 4):
+                px.append(white)
+            else:
+                px.append(red)
+        frames.append((ms, px))
+    return frames
+
+
+def stars_lineup(
+    navy: tuple[int, int, int],
+    white: tuple[int, int, int],
+    red: tuple[int, int, int],
+    n: int = 24,
+    ms: int = 65,
+) -> list[tuple[int, list[tuple[int, int, int]]]]:
+    frames = []
+    for i in range(n):
+        twinkle = 0.45 + 0.55 * (0.5 - 0.5 * math.cos(2 * math.pi * i / n))
+        px = []
+        for led in range(LEDS):
+            if led < 4:
+                star = (led + i) % 2 == 0
+                px.append(mix(navy, white, 0.22 + (0.7 * twinkle if star else 0.12)))
+            else:
+                stripe = ((led + i) % 2) == 0
+                px.append(red if stripe else scale(white, 0.88))
+        frames.append((ms, px))
+    return frames
+
+
+def rising_sun(
+    white: tuple[int, int, int],
+    crimson: tuple[int, int, int],
+    n: int = 24,
+    ms: int = 70,
+    focus: float = 0.0,
+) -> list[tuple[int, list[tuple[int, int, int]]]]:
+    frames = []
+    for i in range(n):
+        t = 0.5 - 0.5 * math.cos(2 * math.pi * i / n)
+        head = (focus + (i / n) * LEDS) % LEDS
+        px = []
+        for led in range(LEDS):
+            d = dist(led, head)
+            k = math.exp(-(d * d) / (2 * (1.35 + 0.35 * t) ** 2))
+            px.append(mix(scale(white, 0.5 + 0.4 * t), crimson, 0.15 + 0.85 * k))
+        frames.append((ms, px))
+    return frames
+
+
+def brazil_lineup(
+    green: tuple[int, int, int],
+    yellow: tuple[int, int, int],
+    blue: tuple[int, int, int],
+    n: int = 24,
+    ms: int = 65,
+) -> list[tuple[int, list[tuple[int, int, int]]]]:
+    frames = []
+    for i in range(n):
+        t = 0.5 - 0.5 * math.cos(2 * math.pi * i / n)
+        px = []
+        for led in range(LEDS):
+            diamond = min(dist(led, 0), dist(led, 6))
+            globe = dist(led, (3 + i / 4) % LEDS)
+            field = scale(green, 0.45 + 0.4 * t)
+            if diamond < 1.6:
+                field = mix(field, yellow, 0.85)
+            if globe < 1.3:
+                field = mix(field, blue, 0.9)
+            px.append(field)
+        frames.append((ms, px))
+    return frames
+
+
 def pairing(a: tuple[int, int, int], b: tuple[int, int, int], n: int = 24, ms: int = 60) -> list[tuple[int, list[tuple[int, int, int]]]]:
     frames = []
     for i in range(n):
@@ -475,7 +674,323 @@ THEMES = [
 ]
 
 
+def _country(
+    *,
+    id: str,
+    name: str,
+    flag: str,
+    about: str,
+    description: str,
+    shot: str,
+    accent: str,
+    colours: dict[str, str],
+    pattern: str,
+) -> dict:
+    palette = {key: hex_rgb(value) for key, value in colours.items()}
+    return {
+        "id": id,
+        "name": name,
+        "author": "Echo Packs",
+        "about": about,
+        "shot": shot,
+        "description": description,
+        "tags": ["countries", shot],
+        "accent": accent if accent.startswith("#") else f"#{accent}",
+        "flag": flag,
+        "country": name,
+        "palette": palette,
+        "style": "country",
+        "collection": "countries",
+        "pattern": pattern,
+    }
+
+
+COUNTRY_THEMES = [
+    _country(
+        id="poland",
+        name="Poland",
+        flag="🇵🇱",
+        about="Crisp pure white and vivid crimson split-ring waves for the light ring.",
+        description="White and crimson split ring with a sweeping wave. Listening points a bright pair at the talker.",
+        shot="halo",
+        accent="#DC143C",
+        colours={"primary": "FFFFFF", "secondary": "DC143C", "error": "DC143C"},
+        pattern="split_wave",
+    ),
+    _country(
+        id="gibraltar",
+        name="Gibraltar",
+        flag="🇬🇮",
+        about="Pure white and red with a warm castle-gold halo accent.",
+        description="White and red field with a castle-gold halo. Listening keeps a bright pair on the talker.",
+        shot="halo",
+        accent="#DA000C",
+        colours={"primary": "FFFFFF", "secondary": "DA000C", "tertiary": "F5C518", "error": "DA000C"},
+        pattern="castle_halo",
+    ),
+    _country(
+        id="united-kingdom",
+        name="United Kingdom",
+        flag="🇬🇧",
+        about="Deep royal blue, crisp white, and Union Jack crimson stepping around the ring.",
+        description="Royal blue, white, and crimson sequence. Listening points a bright pair at the talker.",
+        shot="sequence",
+        accent="#C8102E",
+        colours={"primary": "012169", "secondary": "FFFFFF", "tertiary": "C8102E", "error": "C8102E"},
+        pattern="union_sequence",
+    ),
+    _country(
+        id="spain",
+        name="Spain",
+        flag="🇪🇸",
+        about="Warm crimson red and rich golden yellow halo breathing.",
+        description="Crimson and gold halo bands. Listening points a gold pair at the talker.",
+        shot="halo",
+        accent="#F1BF00",
+        colours={"primary": "AA151B", "secondary": "F1BF00", "error": "AA151B"},
+        pattern="iberian_halo",
+    ),
+    _country(
+        id="united-states",
+        name="United States",
+        flag="🇺🇸",
+        about="Deep navy blue, crisp white stars, and crimson red stripes.",
+        description="Navy canton, white stars, and crimson stripes in a lineup chase.",
+        shot="lineup",
+        accent="#B31942",
+        colours={"primary": "0A3161", "secondary": "FFFFFF", "tertiary": "B31942", "error": "B31942"},
+        pattern="stars_lineup",
+    ),
+    _country(
+        id="ireland",
+        name="Ireland",
+        flag="🇮🇪",
+        about="Emerald green, pure white, and vibrant orange tricolour bands.",
+        description="Emerald, white, and orange bands that step around the ring.",
+        shot="sequence",
+        accent="#169B62",
+        colours={"primary": "169B62", "secondary": "FFFFFF", "tertiary": "FF883E", "error": "E23B3B"},
+        pattern="tricolour",
+    ),
+    _country(
+        id="italy",
+        name="Italy",
+        flag="🇮🇹",
+        about="Vivid green, pure white, and bright red tricolour sequence.",
+        description="Green, white, and red bands that step around the ring.",
+        shot="sequence",
+        accent="#009246",
+        colours={"primary": "009246", "secondary": "FFFFFF", "tertiary": "CE2B37", "error": "CE2B37"},
+        pattern="tricolour",
+    ),
+    _country(
+        id="france",
+        name="France",
+        flag="🇫🇷",
+        about="Royal cobalt blue, pure white, and red tricolour sequence.",
+        description="Cobalt, white, and red bands that step around the ring.",
+        shot="sequence",
+        accent="#002395",
+        colours={"primary": "002395", "secondary": "FFFFFF", "tertiary": "ED2939", "error": "ED2939"},
+        pattern="tricolour",
+    ),
+    _country(
+        id="germany",
+        name="Germany",
+        flag="🇩🇪",
+        about="Deep ember charcoal, vivid red, and bright gold trailing around the ring.",
+        description="Charcoal, red, and gold trail. Listening points a gold pair at the talker.",
+        shot="trail",
+        accent="#FFCE00",
+        colours={"primary": "DD0000", "secondary": "FFCE00", "tertiary": "1A1208", "error": "DD0000"},
+        pattern="ember_trail",
+    ),
+    _country(
+        id="japan",
+        name="Japan",
+        flag="🇯🇵",
+        about="Crisp snowy white with a glowing crimson rising-sun focus.",
+        description="Snowy white ring with a crimson rising-sun halo. Listening keeps the talker pair bright.",
+        shot="halo",
+        accent="#BC002D",
+        colours={"primary": "FFFFFF", "secondary": "BC002D", "error": "BC002D"},
+        pattern="rising_halo",
+    ),
+    _country(
+        id="ukraine",
+        name="Ukraine",
+        flag="🇺🇦",
+        about="Vivid sky blue and bright sunflower yellow halo breathing.",
+        description="Sky blue and sunflower yellow halo. Listening points a bright pair at the talker.",
+        shot="halo",
+        accent="#FFD700",
+        colours={"primary": "0057B7", "secondary": "FFD700", "error": "E23B3B"},
+        pattern="sky_halo",
+    ),
+    _country(
+        id="brazil",
+        name="Brazil",
+        flag="🇧🇷",
+        about="Lush green, sunny yellow diamond, and royal blue globe lineup.",
+        description="Green field, yellow diamond, and blue globe lineup around the ring.",
+        shot="lineup",
+        accent="#FFDF00",
+        colours={"primary": "009C3B", "secondary": "FFDF00", "tertiary": "002776", "error": "E23B3B"},
+        pattern="tropical_lineup",
+    ),
+]
+
+
+def country_layout(theme: dict) -> list[tuple[int, int, int]]:
+    p = theme["palette"]
+    pattern = theme["pattern"]
+    primary, secondary = p["primary"], p["secondary"]
+    tertiary = p.get("tertiary", secondary)
+    if pattern == "split_wave":
+        return band_layout([(primary, 6), (secondary, 6)])
+    if pattern == "castle_halo":
+        return band_layout([(primary, 6), (secondary, 4), (tertiary, 2)])
+    if pattern == "union_sequence":
+        return [primary, secondary, tertiary, secondary, primary, secondary, tertiary, secondary, primary, secondary, tertiary, secondary]
+    if pattern == "iberian_halo":
+        return band_layout([(primary, 3), (secondary, 6), (primary, 3)])
+    if pattern == "stars_lineup":
+        return [primary, secondary, primary, secondary, tertiary, secondary, tertiary, secondary, tertiary, secondary, tertiary, secondary]
+    if pattern == "tricolour":
+        return band_layout([(primary, 4), (secondary, 4), (tertiary, 4)])
+    if pattern == "ember_trail":
+        return band_layout([(tertiary, 4), (primary, 4), (secondary, 4)])
+    if pattern == "rising_halo":
+        layout = [primary] * LEDS
+        layout[5] = secondary
+        layout[6] = secondary
+        return layout
+    if pattern == "sky_halo":
+        return band_layout([(primary, 6), (secondary, 6)])
+    if pattern == "tropical_lineup":
+        layout = [primary] * LEDS
+        layout[0] = secondary
+        layout[1] = secondary
+        layout[5] = secondary
+        layout[6] = secondary
+        layout[7] = secondary
+        layout[11] = secondary
+        layout[3] = tertiary
+        return layout
+    raise ValueError(f"unknown country pattern {pattern}")
+
+
+def country_designs_for(theme: dict) -> list[tuple[str, int | str, list]]:
+    p = theme["palette"]
+    pattern = theme["pattern"]
+    primary, secondary = p["primary"], p["secondary"]
+    tertiary = p.get("tertiary", secondary)
+    err = p.get("error", (226, 48, 56))
+    talker = brightest(primary, secondary, tertiary)
+    layout = country_layout(theme)
+
+    listen = country_listen(layout, talker)
+    end = fade_end(talker)
+    if pattern == "split_wave":
+        think = flag_wave(primary, secondary)
+        talk = breathe(secondary, lo=0.22, hi=0.95)
+        identify = flag_wave(primary, secondary, n=36, ms=45)
+        pair_frames = pairing(primary, secondary)
+        call_out = spin_spot(secondary)
+    elif pattern == "castle_halo":
+        think = castle_halo(primary, secondary, tertiary)
+        talk = breathe(tertiary, lo=0.22, hi=0.95)
+        identify = dual_spin(secondary, tertiary, n=36, ms=45)
+        pair_frames = pairing(primary, tertiary)
+        call_out = spin_spot(tertiary)
+    elif pattern == "union_sequence":
+        think = union_sequence(primary, secondary, tertiary)
+        talk = breathe(secondary, lo=0.22, hi=0.9)
+        identify = union_sequence(primary, secondary, tertiary, n=36, ms=45)
+        pair_frames = pairing(primary, tertiary)
+        call_out = spin_spot(secondary)
+    elif pattern == "iberian_halo":
+        think = spin_spot(secondary, width=1.8)
+        talk = breathe(secondary, lo=0.22, hi=0.95)
+        identify = dual_spin(primary, secondary, n=36, ms=45)
+        pair_frames = pairing(primary, secondary)
+        call_out = spin_spot(secondary)
+    elif pattern == "stars_lineup":
+        think = stars_lineup(primary, secondary, tertiary)
+        talk = breathe(secondary, lo=0.22, hi=0.92)
+        identify = stars_lineup(primary, secondary, tertiary, n=36, ms=50)
+        pair_frames = pairing(primary, tertiary)
+        call_out = chase([tertiary, secondary], trail=4)
+    elif pattern == "tricolour":
+        think = tricolour_sequence(primary, secondary, tertiary)
+        talk = breathe(secondary, lo=0.22, hi=0.92)
+        identify = tricolour_sequence(primary, secondary, tertiary, n=36, ms=50)
+        pair_frames = pairing(primary, tertiary)
+        call_out = spin_spot(tertiary)
+    elif pattern == "ember_trail":
+        think = chase([primary, secondary, scale(secondary, 0.45)], trail=5)
+        talk = breathe(secondary, lo=0.22, hi=0.95)
+        identify = chase([primary, secondary], n=36, ms=45, trail=5)
+        pair_frames = pairing(primary, secondary)
+        call_out = sweep(primary, secondary)
+    elif pattern == "rising_halo":
+        think = rising_sun(primary, secondary)
+        talk = breathe(primary, lo=0.28, hi=0.95)
+        identify = rising_sun(primary, secondary, n=36, ms=50, focus=3)
+        pair_frames = pairing(primary, secondary)
+        call_out = spin_spot(secondary)
+    elif pattern == "sky_halo":
+        think = dual_spin(primary, secondary)
+        talk = breathe(secondary, lo=0.22, hi=0.95)
+        identify = dual_spin(primary, secondary, n=36, ms=45)
+        pair_frames = pairing(primary, secondary)
+        call_out = spin_spot(secondary)
+    elif pattern == "tropical_lineup":
+        think = brazil_lineup(primary, secondary, tertiary)
+        talk = breathe(secondary, lo=0.22, hi=0.95)
+        identify = brazil_lineup(primary, secondary, tertiary, n=36, ms=50)
+        pair_frames = pairing(primary, secondary)
+        call_out = spin_spot(secondary)
+    else:
+        raise ValueError(f"unknown country pattern {pattern}")
+
+    error = flash_error(err)
+    timer = breathe(secondary, n=16, ms=60, lo=0.25, hi=1.0)
+    timer_short = pulse_once(secondary, n=8, ms=40)
+    volume = volume_ramp([primary, secondary, tertiary] if tertiary != secondary else [primary, secondary])
+    assist = volume_ramp([primary, secondary])
+    mute = mute_hold(err)
+    unmute = pulse_once(talker, n=10, ms=45, peak=0.9)
+    dnd = pulse_once(tertiary, n=8, ms=50, peak=0.7)
+    call_in = call_ring(primary, secondary)
+    call_live = breathe(primary, n=20, ms=80, lo=0.2, hi=0.75)
+    call_end = fade_end(tertiary)
+
+    return [
+        ("Listen", 0, listen),
+        ("Listen End", "once", end),
+        ("Think", 0, think),
+        ("Speak", 0, talk),
+        ("Error", "once", error),
+        ("Timer", 0, timer),
+        ("Timer Flash", "once", timer_short),
+        ("Volume", 0, volume),
+        ("Reply Volume", 0, assist),
+        ("Mute", 0, mute),
+        ("Unmute", "once", unmute),
+        ("Do Not Disturb", "once", dnd),
+        ("Identify", 0, identify),
+        ("Bluetooth Pair", 0, pair_frames),
+        ("Calling", 0, call_out),
+        ("Incoming Call", 0, call_in),
+        ("In Call", 0, call_live),
+        ("Call Over", "once", call_end),
+    ]
+
+
 def designs_for(theme: dict) -> list[tuple[str, int | str, list]]:
+    if theme.get("collection") == "countries":
+        return country_designs_for(theme)
     p = theme["palette"]
     style = theme["style"]
     night = style == "night"
@@ -603,7 +1118,7 @@ def pack_text(theme: dict) -> str:
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     packs = []
-    for theme in THEMES:
+    for theme in THEMES + COUNTRY_THEMES:
         text = pack_text(theme)
         path = OUT / f"{theme['id']}.ringpack"
         path.write_text(text, encoding="utf-8", newline="\n")
@@ -622,6 +1137,9 @@ def main() -> None:
                 "slots": SLOTS,
             }
         )
+        if theme.get("flag"):
+            packs[-1]["flag"] = theme["flag"]
+            packs[-1]["country"] = theme.get("country", theme["name"])
         print(f"wrote {path.relative_to(ROOT)} ({path.stat().st_size} bytes)")
     MANIFEST.write_text(
         json.dumps(
@@ -636,6 +1154,7 @@ def main() -> None:
                 "packs": packs,
             },
             indent=2,
+            ensure_ascii=False,
         )
         + "\n",
         encoding="utf-8",

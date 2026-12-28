@@ -297,12 +297,12 @@ def check_pack(path: Path) -> None:
 
 def main() -> int:
     packs = sorted(PACK_DIR.glob("*.ringpack"))
-    if len(packs) != 8:
-        fail(f"expected 8 .ringpack files, found {len(packs)}")
+    if len(packs) != 20:
+        fail(f"expected 20 .ringpack files, found {len(packs)}")
     if MANIFEST.exists():
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         ids = [p["id"] for p in manifest.get("packs", [])]
-        if len(ids) != 8:
+        if len(ids) != 20:
             fail(f"ringpacks.json lists {len(ids)} packs")
         for pid in ids:
             if not (PACK_DIR / f"{pid}.ringpack").exists():
@@ -317,7 +317,39 @@ def main() -> int:
             "cyberpunk-neon": "lineup",
             "late-night-amber": "halo",
             "retro-arcade": "lineup",
+            "poland": "halo",
+            "gibraltar": "halo",
+            "united-kingdom": "sequence",
+            "spain": "halo",
+            "united-states": "lineup",
+            "ireland": "sequence",
+            "italy": "sequence",
+            "france": "sequence",
+            "germany": "trail",
+            "japan": "halo",
+            "ukraine": "halo",
+            "brazil": "lineup",
         }
+        country_ids = {
+            "poland",
+            "gibraltar",
+            "united-kingdom",
+            "spain",
+            "united-states",
+            "ireland",
+            "italy",
+            "france",
+            "germany",
+            "japan",
+            "ukraine",
+            "brazil",
+        }
+        tagged = {p["id"]: p.get("tags", []) for p in manifest.get("packs", [])}
+        for pid in country_ids:
+            if "countries" not in tagged.get(pid, []):
+                fail(f"ringpacks.json {pid} is missing the countries tag")
+            if not next((p.get("flag") for p in manifest.get("packs", []) if p["id"] == pid), None):
+                fail(f"ringpacks.json {pid} is missing a country flag badge")
         for pid, shot in expected_shots.items():
             if shots.get(pid) != shot:
                 fail(f"ringpacks.json {pid} shot {shots.get(pid)!r}, expected {shot}")

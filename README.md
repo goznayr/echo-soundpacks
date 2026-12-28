@@ -45,7 +45,7 @@ Twelve original synthesized sound packs live in `public/packs/`:
 11. Sassy Droid
 12. Cheeky Pub
 
-Eight original light ring theme packs live in `public/ringpacks/`:
+Twenty original light ring theme packs live in `public/ringpacks/`:
 
 1. LCARS Bridge
 2. Jarvis Core
@@ -55,6 +55,20 @@ Eight original light ring theme packs live in `public/ringpacks/`:
 6. Cyberpunk Neon
 7. Late-Night Amber
 8. Retro Arcade
+9. Poland
+10. Gibraltar
+11. United Kingdom
+12. Spain
+13. United States
+14. Ireland
+15. Italy
+16. France
+17. Germany
+18. Japan
+19. Ukraine
+20. Brazil
+
+Packs 9–20 are the Countries collection of flag-themed light rings.
 
 Regenerate and validate:
 
@@ -73,7 +87,7 @@ npm run dev
 npm run build
 ```
 
-The production build is a static Vite site (`dist/`) and deploys to Vercel with no server. Sound pack mixing, `.soundpack` inspection, and `.ringpack` inspection or recolouring all run in the browser — nothing is uploaded to a server.
+The production build is a static Vite site (`dist/`) and deploys to Vercel with no server. Sound pack mixing, `.soundpack` inspection, and `.ringpack` inspection or recolouring all run in the browser — nothing is uploaded to a server. The Setup Guide on the site summarises [echo-dot-assist](https://github.com/Gamer92000/echo-dot-assist) from that project’s README and wiki.
 
 ## Contribute
 
