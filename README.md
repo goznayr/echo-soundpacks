@@ -24,7 +24,7 @@ The first line must be `hassmic ring pack 1`. Then:
 - one or more `design` … `end` blocks: `name`, `leds 12`, `loop once` or `loop <k>`, then frames as `<ms>:RRGGBB` × 12
 - `use <slot> <1-based design index>` or `use <slot> stock`
 
-Slots: `listen`, `end`, `think`, `talk`, `error`, `timer`, `timer_short`, `volume`, `assist_volume`, `mute`, `unmute`, `dnd`, `identify`, `bt_pairing`, `call_out`, `call_in`, `call_live`, `call_end`.
+Slots: `listen`, `end`, `think`, `talk`, `error`, `timer`, `timer_short`, `volume`, `assist_volume`, `mute`, `unmute`, `dnd`, `identify`, `bt_pairing`, `call_out`, `call_in`, `call_live`, `call_end`. Country packs can also carry an optional `idle` (**Not in use**) design.
 
 Listening designs point the talker accent at LEDs 10 and 11. Volume uses the first frame’s colours across the volume steps. Colours are as-seen sRGB; the Echo applies gamma 2.2 itself.
 
@@ -68,7 +68,7 @@ Twenty original light ring theme packs live in `public/ringpacks/`:
 19. Ukraine
 20. Brazil
 
-Packs 9–20 are the Countries collection of flag-themed light rings.
+Packs 9–20 are the Countries collection of flag-themed light rings. On `/rings`, a **Not in use colours** switch adds a dim flag standby design to those packs; the same `.ringpack` download updates with the switch. `/builder` can turn that switch on or off and edit the 12 idle LED colours.
 
 Regenerate and validate:
 

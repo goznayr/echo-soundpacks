@@ -42,6 +42,7 @@ SLOTS = {
     "call_in",
     "call_live",
     "call_end",
+    "idle",
 }
 REQUIRED_SLOTS = {
     "listen",

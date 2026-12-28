@@ -239,6 +239,31 @@ code, .mono { font-family: var(--mono); }
 .slot-toggles { display: grid; gap: 6px; margin: 8px 0 12px; }
 .slot-toggle { display: flex; gap: 8px; align-items: center; }
 .slot-toggle span { margin-left: auto; color: var(--faint); font: 12px var(--mono); }
+.idle-switch {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 0 16px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2);
+}
+.card .idle-switch { margin: 0; }
+.idle-switch label { display: block; font-weight: 650; }
+.idle-switch small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.switch {
+  flex: 0 0 auto; width: 46px; height: 26px; border-radius: 999px; border: 1px solid var(--line-2);
+  background: #0d1216; padding: 2px; position: relative;
+}
+.switch span {
+  display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--muted);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+.switch.on { background: var(--ring); border-color: transparent; }
+.switch.on span { transform: translateX(20px); background: #062027; }
+.led-swatches {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px;
+}
+.led-swatch { display: grid; gap: 4px; color: var(--faint); font: 11px/1.2 var(--mono); }
+.led-swatch input[type="color"] {
+  width: 100%; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: transparent;
+}
 
 .setup-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
 .setup-toc a {
@@ -281,6 +306,7 @@ code, .mono { font-family: var(--mono); }
 
 @media (max-width: 900px) {
   .hero, .grid, .builder-grid, .steps, .inspector-grid, .setup-split, .setup-ai-grid, .nav-cards { grid-template-columns: 1fr; }
+  .led-swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .top-inner { flex-direction: column; align-items: flex-start; padding: 12px 0; }
   .assist-bar-inner { flex-direction: column; align-items: flex-start; }
   .assist-bar-link { white-space: normal; }

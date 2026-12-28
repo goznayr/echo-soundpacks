@@ -17,6 +17,7 @@ export const RING_SLOTS = [
   "call_in",
   "call_live",
   "call_end",
+  "idle",
 ] as const;
 
 export type RingSlot = (typeof RING_SLOTS)[number];
@@ -40,6 +41,11 @@ export const RING_SLOT_META: Record<RingSlot, { label: string; group: string; hi
   call_in: { label: "Ringing", group: "Drop In", hint: "Incoming Drop In." },
   call_live: { label: "In a call", group: "Drop In", hint: "The call is up." },
   call_end: { label: "Call over", group: "Drop In", hint: "The call hung up." },
+  idle: {
+    label: "Not in use",
+    group: "Standby",
+    hint: "Idle / standby, while the Echo is waiting. Stock firmware leaves the ring dark.",
+  },
 };
 
 export const CARD_STATES: { id: RingSlot; label: string }[] = [
@@ -50,6 +56,7 @@ export const CARD_STATES: { id: RingSlot; label: string }[] = [
   { id: "identify", label: "Identify" },
   { id: "mute", label: "Mute" },
   { id: "error", label: "Error" },
+  { id: "idle", label: "Not in use" },
 ];
 
 export const SHOTS = ["halo", "lineup", "sequence", "trail"] as const;
