@@ -189,6 +189,10 @@ export function formatRingPack(pack: RingPack): string {
 
 export function designForSlot(pack: RingPack, slot: string): RingDesign | null {
   const use = pack.uses.find((item) => item.slot === slot);
+  if (slot === "idle") {
+    if (!use || !use.index) return null;
+    return pack.designs[use.index - 1] ?? null;
+  }
   if (!use || !use.index) return pack.designs[0] ?? null;
   return pack.designs[use.index - 1] ?? null;
 }

@@ -311,7 +311,7 @@ function Home({ onGo }: { onGo: (route: Route) => void }) {
             }}
           >
             <b>Builder &amp; Inspector</b>
-            <p>Mix a custom .soundpack or inspect a .soundpack or .ringpack in the browser. Nothing is uploaded.</p>
+            <p>Mix a custom .soundpack or inspect a .soundpack or .ringpack in the browser, including Not in use standby colours. Nothing is uploaded.</p>
           </a>
           <a
             className="nav-card"

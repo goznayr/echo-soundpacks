@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
+import { isCountryPack } from "../data/countries";
 import { CARD_STATES, RING_SLOT_META, type RingManifest, type RingPackCard, type RingSlot } from "../data/rings";
 import { formatBytes } from "../data/sounds";
-import { designForSlot, parseRingPack, type RingPack } from "../lib/ringpack";
+import { idleDownloadName, layoutForPack, withIdleColours } from "../lib/idle";
+import { designForSlot, downloadText, formatRingPack, parseRingPack, type RingPack } from "../lib/ringpack";
+import { IdleSwitch } from "./IdleSwitch";
 import { RingPreview } from "./RingPreview";
 
 type Loaded = RingPackCard & { pack: RingPack | null; error: string };
@@ -20,6 +23,7 @@ export function RingLibrary({ compact = false }: { compact?: boolean }) {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState("all");
+  const [countryIdle, setCountryIdle] = useState(false);
 
   useEffect(() => {
     fetch("/ringpacks.json")
@@ -57,6 +61,7 @@ export function RingLibrary({ compact = false }: { compact?: boolean }) {
     const hay = `${pack.name} ${pack.country ?? ""} ${pack.description} ${pack.tags.join(" ")}`.toLowerCase();
     return hay.includes(query.toLowerCase()) && (tag === "all" || pack.tags.includes(tag));
   });
+  const showCountryIdle = filtered.some((pack) => isCountryPack(pack.id, pack.tags));
 
   return (
     <section className="wrap section" id="rings">
@@ -83,9 +88,17 @@ export function RingLibrary({ compact = false }: { compact?: boolean }) {
           </button>
         ))}
       </div>
+      {showCountryIdle ? (
+        <IdleSwitch
+          id="country-idle-all"
+          checked={countryIdle}
+          onChange={setCountryIdle}
+          hint="Turns flag standby colours on or off for every country pack. The same pack downloads either way."
+        />
+      ) : null}
       <div className="grid">
         {filtered.map((pack) => (
-          <RingCard key={pack.id} pack={pack} />
+          <RingCard key={pack.id} pack={pack} idleOn={isCountryPack(pack.id, pack.tags) ? countryIdle : false} />
         ))}
       </div>
       {!filtered.length ? <p className="help">No light rings match that filter.</p> : null}
@@ -116,11 +129,36 @@ export function RingLibrary({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function RingCard({ pack }: { pack: Loaded }) {
+function RingCard({ pack, idleOn }: { pack: Loaded; idleOn: boolean }) {
   const [slot, setSlot] = useState<RingSlot>("listen");
   const [view, setView] = useState<"ring" | "band">("ring");
   const [open, setOpen] = useState(false);
-  const design = pack.pack ? designForSlot(pack.pack, slot) : null;
+  const [cardIdle, setCardIdle] = useState(idleOn);
+  const country = isCountryPack(pack.id, pack.tags);
+
+  useEffect(() => {
+    setCardIdle(idleOn);
+  }, [idleOn]);
+
+  const live = useMemo(() => {
+    if (!pack.pack) return null;
+    if (!country) return pack.pack;
+    return withIdleColours(pack.pack, cardIdle, layoutForPack(pack.pack, pack.id));
+  }, [pack.pack, pack.id, country, cardIdle]);
+
+  const design = live ? designForSlot(live, slot) : null;
+  const uses = live?.uses ?? pack.pack?.uses ?? [];
+
+  const setIdle = (next: boolean) => {
+    setCardIdle(next);
+    if (next) setSlot("idle");
+  };
+
+  const downloadPack = () => {
+    if (!live) return;
+    if (!country || !cardIdle) return;
+    downloadText(formatRingPack(live), idleDownloadName(pack.id));
+  };
 
   return (
     <article className="card">
@@ -153,7 +191,7 @@ function RingCard({ pack }: { pack: Loaded }) {
         </h3>
         <p>{pack.description}</p>
         <div className="meta">
-          <span>{pack.pack ? `${pack.pack.designs.length} designs` : "loading"}</span>
+          <span>{live ? `${live.designs.length} designs` : "loading"}</span>
           <span>{formatBytes(pack.bytes)}</span>
           <span>shot · {pack.shot}</span>
         </div>
@@ -164,6 +202,14 @@ function RingCard({ pack }: { pack: Loaded }) {
             </span>
           ))}
         </div>
+        {country ? (
+          <IdleSwitch
+            id={`idle-${pack.id}`}
+            checked={cardIdle}
+            onChange={setIdle}
+            hint="Flag colours while the Echo is idle. Off keeps the ring dark."
+          />
+        ) : null}
         <div className="slot-pills" role="group" aria-label="Animation state">
           {CARD_STATES.map((item) => (
             <button key={item.id} className={`tag ${slot === item.id ? "on" : ""}`} onClick={() => setSlot(item.id)}>
@@ -173,19 +219,25 @@ function RingCard({ pack }: { pack: Loaded }) {
         </div>
         {pack.error ? <p className="bad">{pack.error}</p> : null}
         <div className="card-actions">
-          <a className="btn primary" href={pack.download} download>
-            Download .ringpack
-          </a>
+          {country && cardIdle ? (
+            <button className="btn primary" onClick={downloadPack} disabled={!live}>
+              Download .ringpack
+            </button>
+          ) : (
+            <a className="btn primary" href={pack.download} download>
+              Download .ringpack
+            </a>
+          )}
           <button className="btn" onClick={() => setOpen((v) => !v)}>
             {open ? "Hide states" : "All states"}
           </button>
         </div>
       </div>
-      {open && pack.pack ? (
+      {open && live ? (
         <div className="sounds">
-          {pack.pack.uses.map((use) => {
+          {uses.map((use) => {
             const meta = RING_SLOT_META[use.slot as RingSlot];
-            const d = use.index ? pack.pack!.designs[use.index - 1] : null;
+            const d = use.index ? live.designs[use.index - 1] : null;
             return (
               <div className="sound-row ring-state-row" key={use.slot}>
                 <div>
