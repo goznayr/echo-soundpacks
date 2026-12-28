@@ -39,6 +39,7 @@ export function SetupGuide() {
         <a href="#setup-models">Supported models</a>
         <a href="#setup-install">Flashing and install</a>
         <a href="#setup-ha">Home Assistant</a>
+        <a href="#setup-ai">AI voice assistant</a>
         <a href="#setup-packs">Sound packs and light rings</a>
         <a href="#setup-credit">Credit</a>
       </nav>
@@ -232,6 +233,131 @@ export function SetupGuide() {
           <Ext href={`${WIKI}/In-Home-Assistant`}>In Home Assistant</Ext>
           {" · "}
           <Ext href={`${WIKI}/Getting-started`}>Getting started</Ext>
+        </p>
+      </article>
+
+      <article className="panel setup-block" id="setup-ai">
+        <h3>Choosing an AI Voice Assistant (Grok, Claude, or ChatGPT)</h3>
+        <p>
+          After the Echo is added, Home Assistant Assist answers it. An Assist pipeline is called an assistant: it
+          has a name, a language, a conversation agent, and usually speech-to-text and text-to-speech. Pick Grok,
+          Claude, or ChatGPT as that conversation agent, then assign the assistant to the Echo Dot satellite.
+        </p>
+        <ol>
+          <li>Add the AI integration, then add any speech-to-text or text-to-speech engines the assistant still needs.</li>
+          <li>
+            Open <strong>Settings › Voice assistants › Assist</strong>, then add or edit an assistant.
+          </li>
+          <li>
+            Set <strong>Conversation agent</strong> to Grok, Claude, or ChatGPT. Set{" "}
+            <strong>Speech-to-text</strong> and <strong>Text-to-speech</strong> to matching engines.
+          </li>
+          <li>
+            On the Echo’s device page, set <strong>Assistant</strong> to that pipeline and pick the{" "}
+            <strong>Wake word</strong>.
+          </li>
+        </ol>
+        <p>
+          The conversation agent answers the request. Speech-to-text and text-to-speech are chosen separately in the
+          same assistant. Leave the agent on the Device control tools: a voice satellite is not signed in as an
+          administrator, and the Home Assistant administrator tools make every satellite request fail.
+        </p>
+
+        <div className="setup-split setup-ai-grid">
+          <div>
+            <h4>Grok (xAI)</h4>
+            <p>
+              Use an xAI / Grok integration that adds a Grok conversation agent plus Grok speech-to-text and
+              text-to-speech. Home Assistant does not ship that integration in the core list the way it ships
+              Anthropic and OpenAI. On Home Assistant 2026.11 or later, install it from{" "}
+              <strong>Settings › Marketplace</strong> (search xAI Grok). On older Home Assistant, install it from
+              HACS. Restart if the install asks.
+            </p>
+            <ol>
+              <li>
+                Create an API key at <Ext href="https://console.x.ai/">console.x.ai</Ext>. Turn on Voice API access
+                on that key if you want Grok to hear and speak.
+              </li>
+              <li>
+                Go to <strong>Settings › Devices &amp; services › Add integration</strong>, search for the Grok
+                integration you installed (often named xAI Grok Conversation), and paste the API key.
+              </li>
+              <li>
+                In <strong>Settings › Voice assistants › Assist</strong>, set Conversation agent to Grok. Set
+                Speech-to-text and Text-to-speech to Grok as well. If those engines are missing, pair Grok with
+                Whisper, Piper, or Home Assistant Link.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h4>Claude (Anthropic)</h4>
+            <p>
+              Home Assistant’s built-in <strong>Anthropic</strong> integration adds Claude as a conversation agent.
+              It does not add speech-to-text or text-to-speech, so pair it with Whisper, Piper, or Home Assistant
+              Link (formerly Home Assistant Cloud).
+            </p>
+            <ol>
+              <li>
+                Create an API key at <Ext href="https://console.anthropic.com/">console.anthropic.com</Ext>. Enable
+                billing. This is a paid API.
+              </li>
+              <li>
+                Go to <strong>Settings › Devices &amp; services › Add integration › Anthropic</strong> and enter the
+                key.
+              </li>
+              <li>
+                In the assistant, set Conversation agent to the Anthropic / Claude agent. Then choose
+                speech-to-text and text-to-speech, for example Whisper and Piper.
+              </li>
+            </ol>
+          </div>
+          <div>
+            <h4>ChatGPT (OpenAI)</h4>
+            <p>
+              Home Assistant’s built-in <strong>OpenAI Conversation</strong> integration, now labelled{" "}
+              <strong>OpenAI</strong> in Add integration, adds a ChatGPT conversation agent plus OpenAI
+              speech-to-text and text-to-speech.
+            </p>
+            <ol>
+              <li>
+                Create an API key at <Ext href="https://platform.openai.com/">platform.openai.com</Ext>. Enable
+                billing and set usage limits.
+              </li>
+              <li>
+                Go to <strong>Settings › Devices &amp; services › Add integration › OpenAI Conversation</strong> and
+                enter the key. If your Home Assistant lists it as OpenAI, choose that name.
+              </li>
+              <li>
+                In the assistant, set Conversation agent to the OpenAI / ChatGPT agent. For speech, use OpenAI
+                speech-to-text and text-to-speech, or pair ChatGPT with Whisper and local Piper.
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <p className="setup-tip" role="note">
+          Tip: turn on <strong>Prefer handling commands locally</strong> in the assistant. It is on by default. The
+          built-in Home Assistant conversation agent then tries each command first, so lights, switches, timers, and
+          other built-in sentences stay fast and free on your Home Assistant. General questions, and commands it does
+          not understand, go to Grok, Claude, or ChatGPT.
+        </p>
+        <p>
+          For a second language, create a second assistant with that language, its own conversation agent, and
+          matching speech engines. On the Echo, set <strong>Wake word 2</strong> and <strong>Assistant 2</strong>.
+          echo-dot-assist listens for both words; each word starts its own assistant. Leave Wake word 2 at “No wake
+          word” if you only need one language. A second Amazon wake word can be downloaded from Amazon on the Echo’s
+          settings page.
+        </p>
+        <p className="help">
+          Official pages: <Ext href="https://www.home-assistant.io/voice_control/">Assist</Ext>
+          {" · "}
+          <Ext href="https://www.home-assistant.io/integrations/anthropic/">Anthropic</Ext>
+          {" · "}
+          <Ext href="https://www.home-assistant.io/integrations/openai_conversation/">OpenAI</Ext>
+          {" · "}
+          <Ext href="https://www.home-assistant.io/docs/ai/">AI in Home Assistant</Ext>
+          {" · "}
+          <Ext href={`${WIKI}/Wake-words`}>Wake words</Ext>
         </p>
       </article>
 
