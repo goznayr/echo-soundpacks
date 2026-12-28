@@ -67,6 +67,8 @@ export type RingPackCard = {
   bytes: number;
   download: string;
   slots: RingSlot[];
+  flag?: string;
+  country?: string;
 };
 
 export type RingManifest = {

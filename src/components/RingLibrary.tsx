@@ -6,6 +6,14 @@ import { RingPreview } from "./RingPreview";
 
 type Loaded = RingPackCard & { pack: RingPack | null; error: string };
 
+function tagLabel(tag: string): string {
+  if (tag === "all") return "All";
+  return tag
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
 export function RingLibrary({ compact = false }: { compact?: boolean }) {
   const [manifest, setManifest] = useState<RingManifest | null>(null);
   const [loaded, setLoaded] = useState<Loaded[]>([]);
@@ -36,9 +44,17 @@ export function RingLibrary({ compact = false }: { compact?: boolean }) {
   }, []);
 
   const packs = loaded.length ? loaded : (manifest?.packs ?? []).map((card) => ({ ...card, pack: null, error: "" }));
-  const tags = useMemo(() => ["all", ...Array.from(new Set(packs.flatMap((p) => p.tags))).sort()], [packs]);
+  const tags = useMemo(() => {
+    const unique = Array.from(new Set(packs.flatMap((p) => p.tags)));
+    unique.sort((a, b) => {
+      if (a === "countries") return -1;
+      if (b === "countries") return 1;
+      return a.localeCompare(b);
+    });
+    return ["all", ...unique];
+  }, [packs]);
   const filtered = packs.filter((pack) => {
-    const hay = `${pack.name} ${pack.description} ${pack.tags.join(" ")}`.toLowerCase();
+    const hay = `${pack.name} ${pack.country ?? ""} ${pack.description} ${pack.tags.join(" ")}`.toLowerCase();
     return hay.includes(query.toLowerCase()) && (tag === "all" || pack.tags.includes(tag));
   });
 
@@ -46,8 +62,9 @@ export function RingLibrary({ compact = false }: { compact?: boolean }) {
     <section className="wrap section" id="rings">
       <h2>{compact ? "Light ring starter library" : "Light Ring Designs"}</h2>
       <p className="sub">
-        Eight original .ringpack theme packs for echo-dot-assist. Preview each state on a 12-LED Echo Dot ring or an
-        Echo Show band, then download and import.
+        {packs.length ? `${packs.length} original` : "Original"} .ringpack theme packs for echo-dot-assist, including a
+        Countries collection of flag designs. Preview each state on a 12-LED Echo Dot ring or an Echo Show band, then
+        download and import.
       </p>
       {error ? <p className="bad">{error}</p> : null}
       <div className="toolbar">
@@ -62,7 +79,7 @@ export function RingLibrary({ compact = false }: { compact?: boolean }) {
       <div className="tags" style={{ marginBottom: 16 }}>
         {tags.map((item) => (
           <button key={item} className={`tag ${tag === item ? "on" : ""}`} onClick={() => setTag(item)}>
-            {item}
+            {tagLabel(item)}
           </button>
         ))}
       </div>
@@ -126,7 +143,14 @@ function RingCard({ pack }: { pack: Loaded }) {
         </div>
       </div>
       <div className="card-body">
-        <h3>{pack.name}</h3>
+        <h3>
+          {pack.flag ? (
+            <span className="flag-badge" title={pack.country ?? pack.name} aria-hidden="true">
+              {pack.flag}
+            </span>
+          ) : null}
+          {pack.name}
+        </h3>
         <p>{pack.description}</p>
         <div className="meta">
           <span>{pack.pack ? `${pack.pack.designs.length} designs` : "loading"}</span>
