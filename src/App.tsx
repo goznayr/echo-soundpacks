@@ -31,6 +31,16 @@ const ROUTES: { id: Route; label: string }[] = [
   { id: "builder", label: "Builder" },
 ];
 
+const ASSIST_URL = "https://github.com/Gamer92000/echo-dot-assist";
+
+function AssistLink({ className, children }: { className?: string; children: string }) {
+  return (
+    <a className={className} href={ASSIST_URL} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  );
+}
+
 function routeFromHash(): Route {
   const hash = window.location.hash.replace("#", "");
   if (
@@ -137,6 +147,12 @@ export default function App() {
             ))}
           </nav>
         </div>
+        <div className="assist-bar">
+          <div className="wrap assist-bar-inner">
+            <span>Built for echo-dot-assist — convert and update rooted Echo Dots for Home Assistant.</span>
+            <AssistLink className="assist-bar-link">How to update your Echo Dot →</AssistLink>
+          </div>
+        </div>
       </header>
 
       <main>
@@ -165,7 +181,7 @@ export default function App() {
         <div className="wrap footer-inner">
           <div>
             Sound packs and light ring designs for{" "}
-            <a href="https://github.com/Gamer92000/echo-dot-assist">echo-dot-assist</a>
+            <AssistLink>echo-dot-assist</AssistLink>
             {" · "}
             Library on <a href="https://github.com/goznayr/echo-soundpacks">GitHub</a>
           </div>
@@ -198,6 +214,7 @@ function Home({ onGo }: { onGo: (route: Route) => void }) {
             <button className="btn" onClick={() => onGo("builder")}>
               Open the builder
             </button>
+            <AssistLink className="btn assist-cta">How to update your Echo Dot →</AssistLink>
           </div>
         </div>
         <div className="hero-card">
