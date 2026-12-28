@@ -156,6 +156,15 @@ code, .mono { font-family: var(--mono); }
 .slot-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .slots { display: grid; gap: 10px; }
 .help { color: var(--muted); font-size: 13px; }
+.trust-note {
+  display: flex; align-items: center; gap: 10px;
+  margin: 0 0 16px; padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--ok) 42%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface));
+  color: var(--fg); font-size: 14px; font-weight: 550;
+}
+.trust-note svg { flex: 0 0 auto; color: var(--ok); }
 .drop {
   display: block; width: 100%; box-sizing: border-box; cursor: pointer;
   border: 1px dashed var(--line-2); border-radius: 16px; padding: 22px; text-align: center; color: var(--muted);
@@ -173,15 +182,6 @@ code, .mono { font-family: var(--mono); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
-.trust {
-  margin: 0 0 16px;
-  padding: 10px 12px;
-  border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--line));
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--ok) 10%, var(--surface));
-  color: var(--ok);
-  font-weight: 600;
-}
 .ring-card-stage, .ring-inspect-stage {
   display: grid;
   justify-items: center;

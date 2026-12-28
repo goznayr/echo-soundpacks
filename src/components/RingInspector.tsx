@@ -67,7 +67,9 @@ export function RingInspector() {
         Drop any .ringpack to preview every animation, shift hue or brightness, toggle slot assignments, and export a
         valid pack.
       </p>
-      <p className="trust">Processed locally in your browser — nothing is uploaded to a server.</p>
+      <p className="trust-note" role="note">
+        Processed locally in your browser — nothing is uploaded to a server.
+      </p>
       <label
         className={`drop ${over ? "over" : ""}`}
         onDragOver={(e) => {

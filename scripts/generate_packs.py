@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthesize the eight starter sound packs for echo-dot-assist.
+"""Synthesize the twelve starter sound packs for echo-dot-assist.
 
 Each pack covers all 13 replaceable sound IDs. Output is 48 kHz mono 16-bit PCM
 WAV plus an uncompressed USTAR .soundpack (pack.json first), matching
@@ -242,6 +242,103 @@ def click(dur: float, rng: np.random.Generator, hp: float, lp: float, decay: flo
     x = one_pole_hp(x, hp)
     x = one_pole_lp(x, lp)
     return x
+
+
+def sweep_sine(f0: float, f1: float, dur: float) -> np.ndarray:
+    t = timeline(dur)
+    k = (f1 - f0) / max(dur, 1e-6)
+    phase = 2.0 * math.pi * (f0 * t + 0.5 * k * t * t)
+    return np.sin(phase)
+
+
+def saw_soft(freq: float, dur: float, harmonics: int = 12) -> np.ndarray:
+    t = timeline(dur)
+    y = np.zeros_like(t)
+    for k in range(1, harmonics + 1):
+        y += np.sin(2.0 * math.pi * freq * k * t) / k
+    return y * (2.0 / math.pi)
+
+
+def boing(freq: float, dur: float, wobble: float = 13.0) -> np.ndarray:
+    t = timeline(dur)
+    n = len(t)
+    drop = freq * (0.62 * np.exp(-t / 0.065))
+    vib = 1.0 + 0.09 * np.sin(2.0 * math.pi * wobble * t) * np.exp(-t / 0.16)
+    inst = (freq + drop) * vib
+    phase = 2.0 * math.pi * np.cumsum(inst) / RATE
+    y = np.sin(phase) + 0.26 * np.sin(2.0 * phase)
+    y *= env_exp(n, 0.003, max(dur * 0.42, 0.07))
+    return y
+
+
+def slide_whistle(f0: float, f1: float, dur: float) -> np.ndarray:
+    n = n_samples(dur)
+    y = sweep_sine(f0, f1, dur)
+    y += 0.16 * sweep_sine(f0 * 2.01, f1 * 2.01, dur)
+    y *= env_adsr(n, 0.012, 0.03, max(dur - 0.08, 0.03), 0.045, 0.78)
+    return y
+
+
+def cork_pop(rng: np.random.Generator) -> np.ndarray:
+    pop = click(0.07, rng, 380, 5400, 0.011)
+    body = tone(196, 0.08, 0.0012, 0.028)
+    n = max(len(pop), len(body))
+    y = np.zeros(n, dtype=np.float64)
+    y[: len(pop)] += pop * 0.95
+    y[: len(body)] += body * 0.5
+    return y
+
+
+def spring_chime(freq: float, dur: float) -> np.ndarray:
+    n = n_samples(dur)
+    y = fm(freq, 2.65, 3.2, dur, index_decay=0.085)
+    y += 0.22 * fm(freq * 1.51, 3.1, 1.6, dur, index_decay=0.05)
+    y *= env_exp(n, 0.002, 0.15)
+    return y
+
+
+def buzzer(freq: float, dur: float) -> np.ndarray:
+    n = n_samples(dur)
+    y = square_soft(freq, dur, 11) * env_adsr(n, 0.003, 0.02, max(dur - 0.05, 0.02), 0.028, 0.82)
+    y += 0.32 * square_soft(freq * 1.012, dur, 7)[:n]
+    return one_pole_lp(y, 2600)
+
+
+def trombone_wah(freq: float, dur: float, wah_hz: float = 3.4) -> np.ndarray:
+    n = n_samples(dur)
+    t = np.arange(n, dtype=np.float64) / RATE
+    raw = saw_soft(freq, dur, 14)
+    closed = one_pole_lp(raw, 620)
+    opened = one_pole_lp(raw, 2300)
+    mix = 0.5 + 0.5 * np.sin(2.0 * math.pi * wah_hz * t - math.pi / 2.0)
+    y = closed * (1.0 - mix) + opened * mix
+    y *= env_adsr(n, 0.018, 0.04, max(dur - 0.11, 0.04), 0.07, 0.72)
+    return y
+
+
+def pint_clink() -> np.ndarray:
+    a = bell(midi(93), 0.16, 0.07, 1.45)
+    b = bell(midi(100), 0.12, 0.045, 1.25)
+    y = np.zeros(max(len(a), len(b)), dtype=np.float64)
+    y[: len(a)] += a
+    y[: len(b)] += 0.38 * b
+    return y
+
+
+def droid_chirp(f0: float, f1: float, dur: float) -> np.ndarray:
+    n = n_samples(dur)
+    y = sweep_sine(f0, f1, dur)
+    y += 0.38 * fm((f0 + f1) * 0.5, 1.48, 2.1, dur, index_decay=0.045)[:n]
+    y *= env_exp(n, 0.0035, max(dur * 0.48, 0.045))
+    return y
+
+
+def power_groan(f0: float, f1: float, dur: float) -> np.ndarray:
+    n = n_samples(dur)
+    y = sweep_sine(f0, f1, dur)
+    y += 0.45 * fm((f0 + f1) * 0.5, 0.5, 2.8, dur, index_decay=0.18)[:n]
+    y *= env_adsr(n, 0.02, 0.08, max(dur - 0.16, 0.06), 0.1, 0.65)
+    return one_pole_lp(y, 1800)
 
 
 def gated_rms(y: np.ndarray) -> float:
@@ -862,6 +959,268 @@ def analog(sid: str, rng: np.random.Generator) -> np.ndarray:
     return fade(y, 0.006, 0.03)
 
 
+def cartoon_slapstick(sid: str, rng: np.random.Generator) -> np.ndarray:
+    d = DUR[sid]
+    y = np.zeros(n_samples(d), dtype=np.float64)
+    c5, e5, g5, a5, c6 = midi(72), midi(76), midi(79), midi(81), midi(84)
+
+    if sid == "wake":
+        mix_at(y, boing(c5, 0.22), 0.00, 0.95)
+        mix_at(y, slide_whistle(e5, a5, 0.16), 0.16, 0.7)
+    elif sid == "touch":
+        mix_at(y, cork_pop(rng), 0.00, 0.85)
+        mix_at(y, boing(g5, 0.16), 0.05, 0.7)
+    elif sid == "volume":
+        mix_at(y, spring_chime(c6, 0.13), 0.00, 0.8)
+    elif sid == "mics_off":
+        mix_at(y, slide_whistle(a5, e5, 0.22), 0.00, 0.85)
+        mix_at(y, cork_pop(rng), 0.24, 0.7)
+        mix_at(y, boing(c5, 0.22), 0.30, 0.75)
+    elif sid == "mics_on":
+        mix_at(y, cork_pop(rng), 0.00, 0.7)
+        mix_at(y, slide_whistle(e5, a5, 0.20), 0.08, 0.85)
+        mix_at(y, spring_chime(c6, 0.20), 0.30, 0.7)
+    elif sid == "bluetooth_on":
+        mix_at(y, boing(e5, 0.20), 0.00, 0.85)
+        mix_at(y, boing(g5, 0.20), 0.16, 0.9)
+        mix_at(y, spring_chime(c6, 0.22), 0.34, 0.7)
+    elif sid == "bluetooth_off":
+        mix_at(y, spring_chime(c6, 0.16), 0.00, 0.7)
+        mix_at(y, boing(g5, 0.18), 0.14, 0.85)
+        mix_at(y, slide_whistle(g5, c5, 0.22), 0.30, 0.8)
+    elif sid == "identify":
+        mix_at(y, boing(c5, 0.28), 0.04, 0.9)
+        mix_at(y, slide_whistle(e5, c6, 0.28), 0.32, 0.8)
+        mix_at(y, cork_pop(rng), 0.64, 0.75)
+        mix_at(y, spring_chime(g5, 0.28), 0.72, 0.8)
+        mix_at(y, boing(e5, 0.28), 1.04, 0.85)
+        mix_at(y, slide_whistle(c6, g5, 0.26), 1.34, 0.75)
+        mix_at(y, spring_chime(c6, 0.36), 1.62, 0.8)
+    elif sid == "drop_in":
+        mix_at(y, cork_pop(rng), 0.00, 0.8)
+        mix_at(y, cork_pop(rng), 0.16, 0.7)
+        mix_at(y, spring_chime(a5, 0.28), 0.32, 0.85)
+        mix_at(y, boing(g5, 0.22), 0.48, 0.6)
+    elif sid == "call_on":
+        mix_at(y, slide_whistle(e5, c6, 0.20), 0.00, 0.85)
+        mix_at(y, spring_chime(a5, 0.24), 0.20, 0.75)
+    elif sid == "call_off":
+        mix_at(y, slide_whistle(c6, e5, 0.22), 0.00, 0.85)
+        mix_at(y, cork_pop(rng), 0.24, 0.7)
+        mix_at(y, boing(c5, 0.26), 0.32, 0.75)
+    elif sid == "ring_in":
+        for i in range(4):
+            t0 = 0.06 + i * 0.78
+            mix_at(y, boing(e5 if i % 2 == 0 else g5, 0.26), t0, 0.9)
+            mix_at(y, slide_whistle(g5, c6, 0.20), t0 + 0.22, 0.7)
+            mix_at(y, spring_chime(a5, 0.22), t0 + 0.44, 0.6)
+    elif sid == "ring_out":
+        for i in range(3):
+            t0 = 0.08 + i * 0.96
+            mix_at(y, slide_whistle(c5, g5, 0.34), t0, 0.85)
+            mix_at(y, boing(e5, 0.30), t0 + 0.36, 0.75)
+    y = one_pole_lp(y, 7200)
+    return fade(y, 0.002, 0.016)
+
+
+def game_show(sid: str, rng: np.random.Generator) -> np.ndarray:
+    d = DUR[sid]
+    y = np.zeros(n_samples(d), dtype=np.float64)
+    g4, c5, e5, g5, c6 = midi(67), midi(72), midi(76), midi(79), midi(84)
+
+    def ding(freq: float, dur: float) -> np.ndarray:
+        return bell(freq, dur, 0.18, 1.25)
+
+    if sid == "wake":
+        mix_at(y, ding(g5, 0.16), 0.00, 0.9)
+        mix_at(y, ding(c6, 0.20), 0.12, 1.0)
+    elif sid == "touch":
+        mix_at(y, ding(c6, 0.18), 0.00, 0.9)
+    elif sid == "volume":
+        mix_at(y, ding(midi(88), 0.12), 0.00, 0.75)
+    elif sid == "mics_off":
+        mix_at(y, buzzer(midi(52), 0.22), 0.00, 0.85)
+        mix_at(y, buzzer(midi(48), 0.26), 0.22, 0.8)
+    elif sid == "mics_on":
+        mix_at(y, ding(e5, 0.16), 0.00, 0.85)
+        mix_at(y, ding(g5, 0.16), 0.14, 0.9)
+        mix_at(y, ding(c6, 0.22), 0.28, 1.0)
+    elif sid == "bluetooth_on":
+        mix_at(y, ding(c5, 0.16), 0.00, 0.8)
+        mix_at(y, ding(e5, 0.16), 0.14, 0.85)
+        mix_at(y, ding(g5, 0.18), 0.28, 0.9)
+        mix_at(y, ding(c6, 0.22), 0.42, 0.75)
+    elif sid == "bluetooth_off":
+        mix_at(y, ding(c6, 0.16), 0.00, 0.8)
+        mix_at(y, ding(g5, 0.16), 0.14, 0.8)
+        mix_at(y, buzzer(midi(50), 0.24), 0.30, 0.7)
+    elif sid == "identify":
+        mix_at(y, ding(g4, 0.22), 0.04, 0.7)
+        mix_at(y, ding(c5, 0.22), 0.22, 0.75)
+        mix_at(y, ding(e5, 0.22), 0.40, 0.8)
+        mix_at(y, ding(g5, 0.24), 0.58, 0.85)
+        mix_at(y, ding(c6, 0.36), 0.78, 1.0)
+        mix_at(y, buzzer(midi(55), 0.18), 1.22, 0.45)
+        mix_at(y, ding(c6, 0.28), 1.42, 0.9)
+        mix_at(y, chord([c5, e5, g5, c6], 0.42, 0.008, 0.28), 1.58, 0.7)
+    elif sid == "drop_in":
+        mix_at(y, ding(g5, 0.14), 0.00, 0.85)
+        mix_at(y, ding(g5, 0.14), 0.16, 0.85)
+        mix_at(y, ding(c6, 0.28), 0.34, 1.0)
+    elif sid == "call_on":
+        mix_at(y, ding(e5, 0.16), 0.00, 0.85)
+        mix_at(y, ding(c6, 0.26), 0.16, 1.0)
+    elif sid == "call_off":
+        mix_at(y, ding(g5, 0.16), 0.00, 0.8)
+        mix_at(y, buzzer(midi(50), 0.28), 0.20, 0.75)
+    elif sid == "ring_in":
+        motif = [c5, e5, g5, c6, g5, e5]
+        for r in range(3):
+            for i, f in enumerate(motif):
+                mix_at(y, ding(f, 0.16), 0.04 + r * 1.05 + i * 0.15, 0.8)
+    elif sid == "ring_out":
+        for i in range(3):
+            t0 = 0.08 + i * 0.96
+            mix_at(y, ding(g5, 0.28), t0, 0.85)
+            mix_at(y, ding(c5, 0.32), t0 + 0.32, 0.75)
+    y = one_pole_lp(y, 6800)
+    return fade(y, 0.002, 0.016)
+
+
+def sassy_droid(sid: str, rng: np.random.Generator) -> np.ndarray:
+    d = DUR[sid]
+    y = np.zeros(n_samples(d), dtype=np.float64)
+    lo, mid, hi, top = midi(67), midi(74), midi(81), midi(88)
+
+    if sid == "wake":
+        mix_at(y, droid_chirp(mid, top, 0.12), 0.00, 0.9)
+        mix_at(y, droid_chirp(top, hi, 0.10), 0.12, 0.8)
+        mix_at(y, droid_chirp(hi, midi(91), 0.12), 0.22, 0.7)
+    elif sid == "touch":
+        mix_at(y, droid_chirp(hi, top, 0.10), 0.00, 0.9)
+        mix_at(y, droid_chirp(top, midi(93), 0.10), 0.10, 0.7)
+    elif sid == "volume":
+        mix_at(y, droid_chirp(top, midi(93), 0.10), 0.00, 0.75)
+    elif sid == "mics_off":
+        mix_at(y, droid_chirp(top, hi, 0.12), 0.00, 0.7)
+        mix_at(y, power_groan(mid, lo, 0.36), 0.14, 0.95)
+    elif sid == "mics_on":
+        mix_at(y, power_groan(lo, mid, 0.22), 0.00, 0.7)
+        mix_at(y, droid_chirp(mid, hi, 0.12), 0.20, 0.85)
+        mix_at(y, droid_chirp(hi, top, 0.14), 0.34, 0.9)
+    elif sid == "bluetooth_on":
+        mix_at(y, droid_chirp(mid, hi, 0.12), 0.00, 0.85)
+        mix_at(y, droid_chirp(hi, top, 0.12), 0.14, 0.9)
+        mix_at(y, chord([midi(76), midi(81), midi(88)], 0.24, 0.006, 0.16), 0.30, 0.7)
+    elif sid == "bluetooth_off":
+        mix_at(y, droid_chirp(top, hi, 0.12), 0.00, 0.85)
+        mix_at(y, droid_chirp(hi, mid, 0.14), 0.14, 0.8)
+        mix_at(y, power_groan(mid, lo, 0.24), 0.30, 0.7)
+    elif sid == "identify":
+        seq = [(mid, hi), (hi, top), (top, midi(91)), (hi, mid), (mid, top), (top, hi), (hi, midi(93))]
+        for i, (a, b) in enumerate(seq):
+            mix_at(y, droid_chirp(a, b, 0.16), 0.05 + i * 0.24, 0.85)
+        mix_at(y, chord([midi(72), midi(76), midi(81)], 0.36, 0.01, 0.24), 1.62, 0.7)
+    elif sid == "drop_in":
+        mix_at(y, droid_chirp(hi, top, 0.10), 0.00, 0.8)
+        mix_at(y, droid_chirp(hi, top, 0.10), 0.14, 0.8)
+        mix_at(y, chord([midi(76), midi(83), midi(88)], 0.30, 0.006, 0.2), 0.30, 0.85)
+    elif sid == "call_on":
+        mix_at(y, droid_chirp(mid, hi, 0.12), 0.00, 0.85)
+        mix_at(y, droid_chirp(hi, top, 0.16), 0.14, 0.9)
+        mix_at(y, chord([midi(76), midi(81)], 0.20, 0.006, 0.14), 0.28, 0.65)
+    elif sid == "call_off":
+        mix_at(y, droid_chirp(top, hi, 0.12), 0.00, 0.8)
+        mix_at(y, droid_chirp(hi, mid, 0.14), 0.14, 0.8)
+        mix_at(y, power_groan(mid, lo, 0.28), 0.30, 0.75)
+    elif sid == "ring_in":
+        for i in range(4):
+            t0 = 0.06 + i * 0.78
+            mix_at(y, droid_chirp(mid, top, 0.14), t0, 0.9)
+            mix_at(y, droid_chirp(top, hi, 0.12), t0 + 0.16, 0.8)
+            mix_at(y, droid_chirp(hi, midi(91), 0.16), t0 + 0.32, 0.75)
+    elif sid == "ring_out":
+        for i in range(3):
+            t0 = 0.08 + i * 0.96
+            mix_at(y, droid_chirp(hi, mid, 0.22), t0, 0.85)
+            mix_at(y, droid_chirp(mid, hi, 0.24), t0 + 0.30, 0.75)
+    y = one_pole_lp(y, 6400)
+    return fade(y, 0.002, 0.016)
+
+
+def cheeky_pub(sid: str, rng: np.random.Generator) -> np.ndarray:
+    d = DUR[sid]
+    y = np.zeros(n_samples(d), dtype=np.float64)
+    g3, c4, e4, g4, c5, e5 = midi(55), midi(60), midi(64), midi(67), midi(72), midi(76)
+
+    def pub_bell(freq: float, dur: float) -> np.ndarray:
+        return bell(freq, dur, 0.28, 1.05)
+
+    def fanfare(notes: list[float], step: float, dur: float) -> np.ndarray:
+        out = np.zeros(n_samples(dur + step * (len(notes) - 1) + 0.04), dtype=np.float64)
+        for i, f in enumerate(notes):
+            mix_at(out, trombone_wah(f, dur, 4.2), i * step, 0.85)
+        return out
+
+    if sid == "wake":
+        mix_at(y, pub_bell(c5, 0.22), 0.00, 0.9)
+        mix_at(y, trombone_wah(g4, 0.18, 4.6), 0.12, 0.7)
+    elif sid == "touch":
+        mix_at(y, pint_clink(), 0.00, 0.9)
+        mix_at(y, pub_bell(e5, 0.16), 0.04, 0.45)
+    elif sid == "volume":
+        mix_at(y, pint_clink(), 0.00, 0.8)
+    elif sid == "mics_off":
+        mix_at(y, trombone_wah(g4, 0.20, 3.2), 0.00, 0.85)
+        mix_at(y, trombone_wah(e4, 0.22, 2.8), 0.16, 0.85)
+        mix_at(y, trombone_wah(c4, 0.24, 2.4), 0.32, 0.8)
+    elif sid == "mics_on":
+        mix_at(y, trombone_wah(c4, 0.18, 3.0), 0.00, 0.8)
+        mix_at(y, trombone_wah(e4, 0.18, 3.6), 0.14, 0.85)
+        mix_at(y, pub_bell(c5, 0.22), 0.30, 0.8)
+    elif sid == "bluetooth_on":
+        mix_at(y, pint_clink(), 0.00, 0.75)
+        mix_at(y, trombone_wah(g4, 0.20, 4.0), 0.10, 0.8)
+        mix_at(y, pub_bell(e5, 0.26), 0.30, 0.8)
+    elif sid == "bluetooth_off":
+        mix_at(y, pub_bell(e5, 0.18), 0.00, 0.7)
+        mix_at(y, trombone_wah(g4, 0.22, 2.6), 0.16, 0.85)
+        mix_at(y, pint_clink(), 0.38, 0.55)
+    elif sid == "identify":
+        mix_at(y, pub_bell(c5, 0.32), 0.04, 0.9)
+        mix_at(y, pint_clink(), 0.28, 0.6)
+        mix_at(y, trombone_wah(g4, 0.28, 3.8), 0.40, 0.8)
+        mix_at(y, pub_bell(e5, 0.30), 0.72, 0.85)
+        mix_at(y, trombone_wah(c5, 0.30, 4.4), 1.04, 0.8)
+        mix_at(y, fanfare([g4, c5, e5], 0.12, 0.22), 1.40, 0.85)
+    elif sid == "drop_in":
+        mix_at(y, pint_clink(), 0.00, 0.85)
+        mix_at(y, pint_clink(), 0.14, 0.75)
+        mix_at(y, pub_bell(c5, 0.30), 0.30, 0.9)
+    elif sid == "call_on":
+        mix_at(y, trombone_wah(g4, 0.16, 4.2), 0.00, 0.8)
+        mix_at(y, trombone_wah(c5, 0.18, 4.6), 0.14, 0.85)
+        mix_at(y, pub_bell(e5, 0.20), 0.28, 0.7)
+    elif sid == "call_off":
+        mix_at(y, trombone_wah(c5, 0.20, 3.0), 0.00, 0.85)
+        mix_at(y, trombone_wah(g4, 0.22, 2.6), 0.18, 0.85)
+        mix_at(y, trombone_wah(g3, 0.24, 2.2), 0.36, 0.75)
+    elif sid == "ring_in":
+        for i in range(4):
+            t0 = 0.06 + i * 0.78
+            mix_at(y, pub_bell(c5, 0.32), t0, 0.9)
+            mix_at(y, pint_clink(), t0 + 0.18, 0.55)
+            mix_at(y, trombone_wah(g4, 0.26, 3.8), t0 + 0.28, 0.7)
+    elif sid == "ring_out":
+        for i in range(3):
+            t0 = 0.08 + i * 0.96
+            mix_at(y, trombone_wah(g4, 0.34, 3.2), t0, 0.85)
+            mix_at(y, pub_bell(c5, 0.32), t0 + 0.36, 0.75)
+    y = one_pole_lp(y, 6200)
+    y = np.tanh(y * 1.08)
+    return fade(y, 0.003, 0.02)
+
+
 VOICES = {
     "lcars-bridge": lcars,
     "jarvis-hud": jarvis,
@@ -871,6 +1230,10 @@ VOICES = {
     "retro-8-bit": chiptune,
     "tactile-mechanical": mechanical,
     "warm-analog": analog,
+    "cartoon-slapstick": cartoon_slapstick,
+    "game-show": game_show,
+    "sassy-droid": sassy_droid,
+    "cheeky-pub": cheeky_pub,
 }
 
 PACKS = [
@@ -936,6 +1299,38 @@ PACKS = [
         "description": "Lush electric-piano chordal pings and mellow tones.",
         "tags": ["analog", "warm", "keys", "mellow"],
         "accent": "#e07a5f",
+        "wakeHint": None,
+    },
+    {
+        "id": "cartoon-slapstick",
+        "name": "Cartoon Slapstick",
+        "description": "Rubbery boings, playful slide whistles, cork pops, and spring chimes.",
+        "tags": ["funny", "novelty", "cartoon", "playful"],
+        "accent": "#ff7a59",
+        "wakeHint": None,
+    },
+    {
+        "id": "game-show",
+        "name": "Game Show",
+        "description": "Upbeat quiz-show dings, cheeky buzzer bloops, and dramatic reveal stings.",
+        "tags": ["funny", "retro", "gameshow", "playful"],
+        "accent": "#ffd166",
+        "wakeHint": None,
+    },
+    {
+        "id": "sassy-droid",
+        "name": "Sassy Droid",
+        "description": "Expressive R2-style chirps, smug ta-da pings, and dramatic power-down groans.",
+        "tags": ["funny", "sci-fi", "droid", "playful"],
+        "accent": "#7aa2ff",
+        "wakeHint": None,
+    },
+    {
+        "id": "cheeky-pub",
+        "name": "Cheeky Pub",
+        "description": "Brass pub bell, trombone wah-wah, pint-clink percussion, and upbeat cheeky fanfares.",
+        "tags": ["funny", "novelty", "pub", "brass"],
+        "accent": "#d4a017",
         "wakeHint": None,
     },
 ]

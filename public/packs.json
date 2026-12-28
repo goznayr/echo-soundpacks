@@ -802,6 +802,394 @@
           "duration": 3.0
         }
       ]
+    },
+    {
+      "id": "cartoon-slapstick",
+      "name": "Cartoon Slapstick",
+      "description": "Rubbery boings, playful slide whistles, cork pops, and spring chimes.",
+      "tags": [
+        "funny",
+        "novelty",
+        "cartoon",
+        "playful"
+      ],
+      "accent": "#ff7a59",
+      "wakeHint": null,
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/cartoon-slapstick.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/cartoon-slapstick/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/cartoon-slapstick/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/cartoon-slapstick/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/cartoon-slapstick/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/cartoon-slapstick/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/cartoon-slapstick/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/cartoon-slapstick/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/cartoon-slapstick/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/cartoon-slapstick/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/cartoon-slapstick/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/cartoon-slapstick/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/cartoon-slapstick/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/cartoon-slapstick/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
+    },
+    {
+      "id": "game-show",
+      "name": "Game Show",
+      "description": "Upbeat quiz-show dings, cheeky buzzer bloops, and dramatic reveal stings.",
+      "tags": [
+        "funny",
+        "retro",
+        "gameshow",
+        "playful"
+      ],
+      "accent": "#ffd166",
+      "wakeHint": null,
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/game-show.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/game-show/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/game-show/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/game-show/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/game-show/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/game-show/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/game-show/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/game-show/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/game-show/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/game-show/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/game-show/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/game-show/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/game-show/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/game-show/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
+    },
+    {
+      "id": "sassy-droid",
+      "name": "Sassy Droid",
+      "description": "Expressive R2-style chirps, smug ta-da pings, and dramatic power-down groans.",
+      "tags": [
+        "funny",
+        "sci-fi",
+        "droid",
+        "playful"
+      ],
+      "accent": "#7aa2ff",
+      "wakeHint": null,
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/sassy-droid.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/sassy-droid/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/sassy-droid/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/sassy-droid/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/sassy-droid/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/sassy-droid/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/sassy-droid/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/sassy-droid/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/sassy-droid/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/sassy-droid/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/sassy-droid/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/sassy-droid/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/sassy-droid/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/sassy-droid/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
+    },
+    {
+      "id": "cheeky-pub",
+      "name": "Cheeky Pub",
+      "description": "Brass pub bell, trombone wah-wah, pint-clink percussion, and upbeat cheeky fanfares.",
+      "tags": [
+        "funny",
+        "novelty",
+        "pub",
+        "brass"
+      ],
+      "accent": "#d4a017",
+      "wakeHint": null,
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/cheeky-pub.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/cheeky-pub/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/cheeky-pub/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/cheeky-pub/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/cheeky-pub/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/cheeky-pub/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/cheeky-pub/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/cheeky-pub/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/cheeky-pub/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/cheeky-pub/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/cheeky-pub/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/cheeky-pub/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/cheeky-pub/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/cheeky-pub/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
     }
   ]
 }

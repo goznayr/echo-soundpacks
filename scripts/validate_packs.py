@@ -194,12 +194,12 @@ def check_pack(path: Path) -> None:
 
 def main() -> int:
     packs = sorted(PACK_DIR.glob("*.soundpack"))
-    if len(packs) != 8:
-        fail(f"expected 8 .soundpack files, found {len(packs)}")
+    if len(packs) != 12:
+        fail(f"expected 12 .soundpack files, found {len(packs)}")
     if MANIFEST.exists():
         manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
         ids = [p["id"] for p in manifest.get("packs", [])]
-        if len(ids) != 8:
+        if len(ids) != 12:
             fail(f"packs.json lists {len(ids)} packs")
         for pid in ids:
             if not (PACK_DIR / f"{pid}.soundpack").exists():

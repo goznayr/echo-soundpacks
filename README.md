@@ -30,7 +30,7 @@ Listening designs point the talker accent at LEDs 10 and 11. Volume uses the fir
 
 ## Starter libraries
 
-Eight original synthesized sound packs live in `public/packs/`:
+Twelve original synthesized sound packs live in `public/packs/`:
 
 1. LCARS Bridge
 2. Jarvis HUD
@@ -40,6 +40,10 @@ Eight original synthesized sound packs live in `public/packs/`:
 6. Retro 8-Bit
 7. Tactile Mechanical
 8. Warm Analog
+9. Cartoon Slapstick
+10. Game Show
+11. Sassy Droid
+12. Cheeky Pub
 
 Eight original light ring theme packs live in `public/ringpacks/`:
 
@@ -69,7 +73,7 @@ npm run dev
 npm run build
 ```
 
-The production build is a static Vite site (`dist/`) and deploys to Vercel with no server. Sound pack mixing, `.soundpack` inspection, and `.ringpack` inspection or recolouring all run in the browser.
+The production build is a static Vite site (`dist/`) and deploys to Vercel with no server. Sound pack mixing, `.soundpack` inspection, and `.ringpack` inspection or recolouring all run in the browser — nothing is uploaded to a server.
 
 ## Contribute
 
