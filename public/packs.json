@@ -1,0 +1,807 @@
+{
+  "site": "https://echo.gosnay.co.uk",
+  "format": {
+    "archive": "ustar",
+    "extension": ".soundpack",
+    "wav": {
+      "encoding": "pcm",
+      "format": 1,
+      "channels": 1,
+      "bits": 16,
+      "rate": 48000
+    },
+    "ids": [
+      "wake",
+      "touch",
+      "mics_off",
+      "mics_on",
+      "volume",
+      "bluetooth_on",
+      "bluetooth_off",
+      "identify",
+      "drop_in",
+      "call_on",
+      "call_off",
+      "ring_in",
+      "ring_out"
+    ]
+  },
+  "packs": [
+    {
+      "id": "lcars-bridge",
+      "name": "LCARS Bridge",
+      "description": "Crisp starship-computer two-tone chirps and clean harmonic telemetry. Made for the Computer wake word.",
+      "tags": [
+        "sci-fi",
+        "star-trek",
+        "computer",
+        "crisp"
+      ],
+      "accent": "#f4a024",
+      "wakeHint": "Computer",
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/lcars-bridge.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/lcars-bridge/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/lcars-bridge/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/lcars-bridge/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/lcars-bridge/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/lcars-bridge/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/lcars-bridge/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/lcars-bridge/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/lcars-bridge/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/lcars-bridge/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/lcars-bridge/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/lcars-bridge/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/lcars-bridge/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/lcars-bridge/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
+    },
+    {
+      "id": "jarvis-hud",
+      "name": "Jarvis HUD",
+      "description": "Sleek, warm futuristic assistant chimes with soft shimmering harmonics.",
+      "tags": [
+        "sci-fi",
+        "assistant",
+        "warm",
+        "hud"
+      ],
+      "accent": "#e0b15a",
+      "wakeHint": null,
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/jarvis-hud.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/jarvis-hud/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/jarvis-hud/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/jarvis-hud/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/jarvis-hud/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/jarvis-hud/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/jarvis-hud/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/jarvis-hud/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/jarvis-hud/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/jarvis-hud/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/jarvis-hud/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/jarvis-hud/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/jarvis-hud/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/jarvis-hud/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
+    },
+    {
+      "id": "quantum-leap",
+      "name": "Quantum Leap",
+      "description": "Retro-futuristic bright synth blips and playful handlink tones. Made for the Ziggy wake word.",
+      "tags": [
+        "sci-fi",
+        "retro",
+        "playful",
+        "ziggy"
+      ],
+      "accent": "#4fd2ff",
+      "wakeHint": "Ziggy",
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/quantum-leap.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/quantum-leap/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/quantum-leap/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/quantum-leap/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/quantum-leap/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/quantum-leap/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/quantum-leap/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/quantum-leap/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/quantum-leap/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/quantum-leap/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/quantum-leap/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/quantum-leap/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/quantum-leap/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/quantum-leap/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
+    },
+    {
+      "id": "soft-minimalist",
+      "name": "Soft Minimalist",
+      "description": "Gentle wooden marimba and glass harmonics. Calm, short, and unobtrusive.",
+      "tags": [
+        "calm",
+        "minimal",
+        "acoustic",
+        "soft"
+      ],
+      "accent": "#cbb79a",
+      "wakeHint": null,
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/soft-minimalist.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/soft-minimalist/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/soft-minimalist/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/soft-minimalist/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/soft-minimalist/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/soft-minimalist/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/soft-minimalist/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/soft-minimalist/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/soft-minimalist/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/soft-minimalist/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/soft-minimalist/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/soft-minimalist/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/soft-minimalist/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/soft-minimalist/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
+    },
+    {
+      "id": "late-night-whisper",
+      "name": "Late-Night Whisper",
+      "description": "Ultra-soft, warm low-passed chimes designed not to startle anyone at night.",
+      "tags": [
+        "night",
+        "quiet",
+        "warm",
+        "soft"
+      ],
+      "accent": "#9b8ad4",
+      "wakeHint": null,
+      "soundCount": 13,
+      "bytes": 1382400,
+      "previewBytes": 1366036,
+      "download": "/packs/late-night-whisper.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/late-night-whisper/wake.wav",
+          "bytes": 37368,
+          "duration": 0.389
+        },
+        {
+          "id": "touch",
+          "url": "/packs/late-night-whisper/touch.wav",
+          "bytes": 29074,
+          "duration": 0.302
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/late-night-whisper/mics_off.wav",
+          "bytes": 57068,
+          "duration": 0.594
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/late-night-whisper/mics_on.wav",
+          "bytes": 57068,
+          "duration": 0.594
+        },
+        {
+          "id": "volume",
+          "url": "/packs/late-night-whisper/volume.wav",
+          "bytes": 16632,
+          "duration": 0.173
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/late-night-whisper/bluetooth_on.wav",
+          "bytes": 64326,
+          "duration": 0.67
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/late-night-whisper/bluetooth_off.wav",
+          "bytes": 60178,
+          "duration": 0.626
+        },
+        {
+          "id": "identify",
+          "url": "/packs/late-night-whisper/identify.wav",
+          "bytes": 212588,
+          "duration": 2.214
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/late-night-whisper/drop_in.wav",
+          "bytes": 74694,
+          "duration": 0.778
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/late-night-whisper/call_on.wav",
+          "bytes": 49810,
+          "duration": 0.518
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/late-night-whisper/call_off.wav",
+          "bytes": 64326,
+          "duration": 0.67
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/late-night-whisper/ring_in.wav",
+          "bytes": 331820,
+          "duration": 3.456
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/late-night-whisper/ring_out.wav",
+          "bytes": 311084,
+          "duration": 3.24
+        }
+      ]
+    },
+    {
+      "id": "retro-8-bit",
+      "name": "Retro 8-Bit",
+      "description": "Clean, charming chiptune bleeps with polite envelopes.",
+      "tags": [
+        "retro",
+        "chiptune",
+        "arcade",
+        "playful"
+      ],
+      "accent": "#7dff78",
+      "wakeHint": null,
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/retro-8-bit.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/retro-8-bit/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/retro-8-bit/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/retro-8-bit/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/retro-8-bit/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/retro-8-bit/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/retro-8-bit/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/retro-8-bit/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/retro-8-bit/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/retro-8-bit/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/retro-8-bit/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/retro-8-bit/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/retro-8-bit/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/retro-8-bit/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
+    },
+    {
+      "id": "tactile-mechanical",
+      "name": "Tactile Mechanical",
+      "description": "Crisp, subtle acoustic clicks, thocks, and brushed-metal bell cues.",
+      "tags": [
+        "tactile",
+        "mechanical",
+        "click",
+        "acoustic"
+      ],
+      "accent": "#c5ced6",
+      "wakeHint": null,
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/tactile-mechanical.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/tactile-mechanical/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/tactile-mechanical/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/tactile-mechanical/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/tactile-mechanical/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/tactile-mechanical/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/tactile-mechanical/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/tactile-mechanical/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/tactile-mechanical/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/tactile-mechanical/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/tactile-mechanical/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/tactile-mechanical/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/tactile-mechanical/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/tactile-mechanical/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
+    },
+    {
+      "id": "warm-analog",
+      "name": "Warm Analog",
+      "description": "Lush electric-piano chordal pings and mellow tones.",
+      "tags": [
+        "analog",
+        "warm",
+        "keys",
+        "mellow"
+      ],
+      "accent": "#e07a5f",
+      "wakeHint": null,
+      "soundCount": 13,
+      "bytes": 1280000,
+      "previewBytes": 1264892,
+      "download": "/packs/warm-analog.soundpack",
+      "sounds": [
+        {
+          "id": "wake",
+          "url": "/packs/warm-analog/wake.wav",
+          "bytes": 34604,
+          "duration": 0.36
+        },
+        {
+          "id": "touch",
+          "url": "/packs/warm-analog/touch.wav",
+          "bytes": 26924,
+          "duration": 0.28
+        },
+        {
+          "id": "mics_off",
+          "url": "/packs/warm-analog/mics_off.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "mics_on",
+          "url": "/packs/warm-analog/mics_on.wav",
+          "bytes": 52844,
+          "duration": 0.55
+        },
+        {
+          "id": "volume",
+          "url": "/packs/warm-analog/volume.wav",
+          "bytes": 15404,
+          "duration": 0.16
+        },
+        {
+          "id": "bluetooth_on",
+          "url": "/packs/warm-analog/bluetooth_on.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "bluetooth_off",
+          "url": "/packs/warm-analog/bluetooth_off.wav",
+          "bytes": 55724,
+          "duration": 0.58
+        },
+        {
+          "id": "identify",
+          "url": "/packs/warm-analog/identify.wav",
+          "bytes": 196844,
+          "duration": 2.05
+        },
+        {
+          "id": "drop_in",
+          "url": "/packs/warm-analog/drop_in.wav",
+          "bytes": 69164,
+          "duration": 0.72
+        },
+        {
+          "id": "call_on",
+          "url": "/packs/warm-analog/call_on.wav",
+          "bytes": 46124,
+          "duration": 0.48
+        },
+        {
+          "id": "call_off",
+          "url": "/packs/warm-analog/call_off.wav",
+          "bytes": 59564,
+          "duration": 0.62
+        },
+        {
+          "id": "ring_in",
+          "url": "/packs/warm-analog/ring_in.wav",
+          "bytes": 307244,
+          "duration": 3.2
+        },
+        {
+          "id": "ring_out",
+          "url": "/packs/warm-analog/ring_out.wav",
+          "bytes": 288044,
+          "duration": 3.0
+        }
+      ]
+    }
+  ]
+}

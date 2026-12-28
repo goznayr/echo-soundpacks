@@ -1,0 +1,26 @@
+{
+  "name": "echo-soundpacks",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Community sound pack library and in-browser builder for echo-dot-assist",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "generate": "python3 scripts/generate_packs.py",
+    "validate": "python3 scripts/validate_packs.py",
+    "brand": "python3 scripts/generate_brand.py"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
