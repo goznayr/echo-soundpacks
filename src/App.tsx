@@ -40,6 +40,33 @@ function emptySlots(): Slot[] {
   return SOUND_IDS.map((id) => ({ id, source: "Empty", bytes: null, duration: null, note: "" }));
 }
 
+function tagLabel(tag: string): string {
+  if (tag === "all") return "All";
+  return tag
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
+function TrustNote() {
+  return (
+    <p className="trust-note" role="note">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path
+          d="M7 11V8a5 5 0 0 1 10 0v3"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+        <rect x="5" y="11" width="14" height="10" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+        <circle cx="12" cy="16" r="1.2" fill="currentColor" />
+      </svg>
+      Processed locally in your browser — nothing is uploaded to a server.
+    </p>
+  );
+}
+
 export default function App() {
   const [route, setRoute] = useState<Route>(routeFromHash);
   const [manifest, setManifest] = useState<Manifest | null>(null);
@@ -187,7 +214,15 @@ function Home({ onGo }: { onGo: (route: Route) => void }) {
 function Library({ packs, compact = false }: { packs: Pack[]; compact?: boolean }) {
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState("all");
-  const tags = useMemo(() => ["all", ...Array.from(new Set(packs.flatMap((p) => p.tags))).sort()], [packs]);
+  const tags = useMemo(() => {
+    const unique = Array.from(new Set(packs.flatMap((p) => p.tags)));
+    unique.sort((a, b) => {
+      if (a === "funny") return -1;
+      if (b === "funny") return 1;
+      return a.localeCompare(b);
+    });
+    return ["all", ...unique];
+  }, [packs]);
   const filtered = packs.filter((pack) => {
     const hay = `${pack.name} ${pack.description} ${pack.tags.join(" ")}`.toLowerCase();
     return hay.includes(query.toLowerCase()) && (tag === "all" || pack.tags.includes(tag));
@@ -196,7 +231,10 @@ function Library({ packs, compact = false }: { packs: Pack[]; compact?: boolean 
   return (
     <section className="wrap section" id="library">
       <h2>{compact ? "Starter library" : "Sound pack gallery"}</h2>
-      <p className="sub">Eight original packs, each with all 13 echo-dot-assist sound IDs. Preview, then download.</p>
+      <p className="sub">
+        {packs.length ? `${packs.length} original packs` : "Original packs"}, each with all 13 echo-dot-assist sound
+        IDs. Preview, then download.
+      </p>
       <div className="toolbar">
         <input
           className="search"
@@ -209,7 +247,7 @@ function Library({ packs, compact = false }: { packs: Pack[]; compact?: boolean 
       <div className="tags" style={{ marginBottom: 16 }}>
         {tags.map((item) => (
           <button key={item} className={`tag ${tag === item ? "on" : ""}`} onClick={() => setTag(item)}>
-            {item}
+            {tagLabel(item)}
           </button>
         ))}
       </div>
@@ -275,7 +313,7 @@ function PackCard({ pack }: { pack: Pack }) {
         <div className="tags">
           {pack.tags.map((item) => (
             <span className="chip" key={item}>
-              {item}
+              {tagLabel(item)}
             </span>
           ))}
         </div>
@@ -420,6 +458,7 @@ function Builder({ packs }: { packs: Pack[] }) {
         Name a pack, start from the library or a blank slate, then drop MP3, WAV, OGG, or M4A onto any slot.
         The browser resamples to 48 kHz mono 16-bit PCM and writes a valid USTAR `.soundpack`.
       </p>
+      <TrustNote />
       <div className="builder-grid">
         <aside className="panel">
           <label className="help" htmlFor="pack-name">
@@ -560,6 +599,7 @@ function Inspector({ onRemix }: { onRemix: () => void }) {
     <section className="wrap section">
       <h2>.soundpack Inspector</h2>
       <p className="sub">Drop an existing pack to check the archive, play each sound, then send it to the builder to remix.</p>
+      <TrustNote />
       <label
         className={`drop ${over ? "over" : ""}`}
         onDragOver={(e) => {
